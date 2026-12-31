@@ -2,6 +2,7 @@
   "name": "spajz",
   "version": "1.0.0",
   "private": true,
+  "homepage": "https://andreahubinkova71-ai.github.io/spajz-novy/",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build"
