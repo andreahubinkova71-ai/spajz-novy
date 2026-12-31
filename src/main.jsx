@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 
@@ -11,16 +11,62 @@ const sections = [
   { id: "pantry", icon: "🥫", label: "Zásoby" },
 ];
 
+const titles = {
+  home: "Vítej ve své kuchyni!",
+  offers: "Akční nabídky",
+  plan: "Můj jídelníček",
+  shopping: "Nákupní seznam",
+  pantry: "Moje zásoby",
+};
+
 function App() {
   const [active, setActive] = useState("home");
+  const [offers, setOffers] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const titles = {
-    home: "Vítej ve své kuchyni!",
-    offers: "Akční nabídky",
-    plan: "Můj jídelníček",
-    shopping: "Nákupní seznam",
-    pantry: "Moje zásoby",
-  };
+  useEffect(() => {
+    if (active !== "offers") return;
+
+    let cancelled = false;
+
+    async function loadOffers() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const response = await fetch(
+          `${import.meta.env.BASE_URL}data/offers.json`
+        );
+
+        if (!response.ok) {
+          throw new Error("Soubor s nabídkami se nepodařilo načíst.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.offers)) {
+          throw new Error("Soubor s nabídkami má nesprávný formát.");
+        }
+
+        if (!cancelled) {
+          setOffers(data.offers);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || "Nastala chyba při načítání.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadOffers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [active]);
 
   return (
     <div className="app">
@@ -33,7 +79,7 @@ function App() {
         <p className="eyebrow">CHYTŘE NAKOUPENO. DOBŘE UVAŘENO.</p>
         <h1>{titles[active]}</h1>
 
-        {active === "home" ? (
+        {active === "home" && (
           <>
             <section className="welcome">
               <div className="welcome-icon">🩵</div>
@@ -56,7 +102,46 @@ function App() {
               ))}
             </div>
           </>
-        ) : (
+        )}
+
+        {active === "offers" && (
+          <section className="placeholder">
+            {loading ? (
+              <p>Načítám nabídky…</p>
+            ) : error ? (
+              <p>{error}</p>
+            ) : offers.length === 0 ? (
+              <>
+                <div className="placeholder-icon">🛍️</div>
+                <h2>Zatím tu nejsou žádné nabídky.</h2>
+                <p>
+                  Jakmile připojíme ověřený zdroj akčních letáků,
+                  zobrazí se tady produkty, ceny a platnost akcí.
+                </p>
+              </>
+            ) : (
+              <div>
+                {offers.map((offer, index) => (
+                  <article key={offer.id || index}>
+                    <h2>{offer.name || offer.product || "Produkt"}</h2>
+                    <p>Obchod: {offer.store || offer.obchod || "Neuvedeno"}</p>
+                    <p>
+                      Cena: {offer.price ?? offer.cena ?? "Neuvedena"} Kč
+                    </p>
+                    <p>
+                      Balení: {offer.package || offer.baleni || "Neuvedeno"}
+                    </p>
+                    <p>
+                      Platnost: {offer.valid_until || offer.platnost_do || "Neuvedena"}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {active !== "home" && active !== "offers" && (
           <section className="placeholder">
             <div className="placeholder-icon">
               {sections.find((item) => item.id === active)?.icon}
