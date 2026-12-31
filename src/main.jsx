@@ -171,6 +171,21 @@ function App() {
       store: shoppingForm.store.trim(),
       checked: false,
     };
+    function addOfferToShopping(offer) {
+  const item = {
+    id: Date.now(),
+    name: offer.name || offer.product || offer.nazev || "Produkt",
+    quantity: 1,
+    packageSize: offer.package || offer.baleni || offer.gramaz || "",
+    price: Number(String(offer.price ?? offer.cena ?? 0).replace(",", ".")),
+    store: offer.store || offer.obchod || "",
+    checked: false,
+  };
+
+  saveShoppingList([item, ...shoppingList]);
+  setMessage("Výrobek byl přidán do nákupního seznamu.");
+  setActive("shopping");
+}
 
     saveShoppingList([item, ...shoppingList]);
     setShoppingForm(emptyShoppingForm);
@@ -339,6 +354,12 @@ function App() {
                   {(offer.package || offer.baleni || offer.gramaz) && <p>Balení: {offer.package || offer.baleni || offer.gramaz}</p>}
                   {(offer.valid_until || offer.platnost_do) && <p>Platnost do: {offer.valid_until || offer.platnost_do}</p>}
                   {offer.id && <button onClick={() => deleteOffer(offer.id)} style={deleteButton}>Odstranit nabídku</button>}
+                  <button
+  onClick={() => addOfferToShopping(offer)}
+  style={primaryButton}
+>
+  + Přidat do nákupu
+</button>
                 </article>
               ))}
             </div>
