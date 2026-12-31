@@ -201,7 +201,8 @@ function App() {
     };
 
     saveShoppingList([item, ...shoppingList]);
-      // Čtení textu z PDF.
+  }
+    // Čtení textu z PDF.
   async function readPdf(file) {
     const buffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({
