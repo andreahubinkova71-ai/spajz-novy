@@ -1,4 +1,3 @@
-
 import json
 import re
 import sys
@@ -18,15 +17,10 @@ except ImportError:
 
 
 BASE = "https://www.topletaky.cz"
-INDEX_URL = BASE + "/albert-letak/hypermarket/"
 DATA_FILE = Path("data/offers.json")
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 SpajzOfferReader/1.0"
-}
+HEADERS = {"User-Agent": "Mozilla/5.0 SpajzOfferReader/1.0"}
 
 PRICE_RE = re.compile(r"(\d[\d\s]*[,.]\d{2})\s*Kč", re.I)
-
 PACKAGE_RE = re.compile(
     r"\b\d+(?:[,.]\d+)?\s?(?:kg|g|ml|l|ks|kusů|kusy)\b",
     re.I
@@ -39,55 +33,42 @@ def fetch(url):
         return response.read()
 
 
-def find_leaflet():
-    soup = BeautifulSoup(fetch(INDEX_URL), "html.parser")
-
+def find_leaflet(index_url, path_prefix, required_word, label):
+    soup = BeautifulSoup(fetch(index_url), "html.parser")
     candidates = []
 
     for link in soup.find_all("a", href=True):
         href = link["href"]
-        context = " ".join(
-            link.parent.get_text(" ", strip=True).split()
-        )
+        context = " ".join(link.parent.get_text(" ", strip=True).split())
+        full_text = (
+            link.get_text(" ", strip=True) + " " + context
+        ).lower()
 
-        if "/albert-letak/od-" in href:
-            full_text = (
-                link.get_text(" ", strip=True) + " " + context
-            ).lower()
-
-            if "hypermarket" in full_text:
-                candidates.append(urljoin(BASE, href))
+        if path_prefix in href and required_word in full_text:
+            candidates.append(urljoin(BASE, href))
 
     if not candidates:
         raise RuntimeError(
-            "Nepodařilo se najít aktuální Albert Hypermarket leták."
+            f"Nepodařilo se najít aktuální leták: {label}."
         )
 
     return candidates[0]
 
 
-def extract_offers(url):
+def extract_offers(url, store, store_type, prefix):
     soup = BeautifulSoup(fetch(url), "html.parser")
     offers = {}
-    
+
     for link in soup.find_all("a", href=True):
         if "/zbozi/" not in link["href"]:
             continue
 
         name = " ".join(link.get_text(" ", strip=True).split())
-
         if len(name) < 3:
             continue
 
-        card = link.find_parent("li")
-
-        if card is None:
-            card = link.parent
-
-        card_text = " ".join(
-            card.get_text(" ", strip=True).split()
-        )
-
+        card = link.find_parent("li") or link.parent
+        card_text = " ".join(card.get_text(" ", strip=True).split())
         prices = PRICE_RE.findall(card_text)
 
         if not prices:
@@ -105,54 +86,107 @@ def extract_offers(url):
 
         package_match = PACKAGE_RE.search(name)
         package = package_match.group(0) if package_match else ""
-
         key = (name.casefold(), price)
 
         offers[key] = {
-            "id": f"albert-hm-{len(offers) + 1}",
-            "store": "Albert",
-            "store_type": "Hypermarket",
+            "id": f"{prefix}-{len(offers) + 1}",
+            "store": store,
+            "store_type": store_type,
             "name": name,
             "price": price,
             "original_price": None,
             "package": package,
             "valid_until": "",
-            "source": "TopLetaky"
+            "source": "TopLetaky",
+            "source_url": url
         }
 
     return list(offers.values())
 
 
 def main():
-    leaflet_url = find_leaflet()
-    offers = extract_offers(leaflet_url)
+    sources = [
+        {
+            "store": "Albert",
+            "store_type": "Hypermarket",
+            "index": BASE + "/albert-letak/hypermarket/",
+            "path": "/albert-letak/od-",
+            "word": "hypermarket",
+            "label": "Albert Hypermarket",
+            "prefix": "albert-hm"
+        },
+        {
+            "store": "Tesco",
+            "store_type": "Hypermarket",
+            "index": BASE + "/tesco-letak/hypermarket/",
+            "path": "/tesco-letak/od-",
+            "word": "hypermarket",
+            "label": "Tesco Hypermarket",
+            "prefix": "tesco-hm"
+        },
+        {
+            "store": "Tesco",
+            "store_type": "Supermarket",
+            "index": BASE + "/tesco-letak/supermarket/",
+            "path": "/tesco-letak/od-",
+            "word": "supermarket",
+            "label": "Tesco Supermarket",
+            "prefix": "tesco-sm"
+        }
+    ]
 
-    if len(offers) < 20:
-        raise RuntimeError(
-            f"Načteno pouze {len(offers)} nabídek. "
-            "Původní data zůstávají zachována."
+    all_offers = []
+    source_urls = {}
+
+    for source in sources:
+        url = find_leaflet(
+            source["index"],
+            source["path"],
+            source["word"],
+            source["label"]
+        )
+
+        found = extract_offers(
+            url,
+            source["store"],
+            source["store_type"],
+            source["prefix"]
+        )
+
+        if len(found) < 20:
+            raise RuntimeError(
+                f"Načteno pouze {len(found)} nabídek pro "
+                f"{source['label']}. Původní data zůstávají zachována."
+            )
+
+        all_offers.extend(found)
+        source_urls[source["label"]] = url
+        print(
+            f"Načteno {len(found)} nabídek: {source['label']}."
         )
 
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
 
     data = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
-        "source": leaflet_url,
-        "offers": offers
+        "sources": source_urls,
+        "offers": all_offers
     }
 
     DATA_FILE.write_text(
         json.dumps(data, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
+
     public_file = Path("public/data/offers.json")
     public_file.parent.mkdir(parents=True, exist_ok=True)
+
     public_file.write_text(
         json.dumps(data, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
-    print(f"Načteno {len(offers)} nabídek Albert Hypermarket.")
-    print("Zdroj:", leaflet_url)
+
+    print(f"Celkem načteno {len(all_offers)} nabídek.")
 
 
 if __name__ == "__main__":
