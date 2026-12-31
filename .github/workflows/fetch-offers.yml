@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   check:
@@ -22,3 +22,11 @@ jobs:
 
       - name: Zkontrolovat nabídky
         run: python fetch-offers.py
+
+      - name: Uložit změny nabídek
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/offers.json
+          git diff --cached --quiet || git commit -m "Aktualizace akčních nabídek"
+          git push
