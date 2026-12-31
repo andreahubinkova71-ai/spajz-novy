@@ -21,6 +21,15 @@ const titles = {
   pantry: "Moje zásoby",
 };
 
+const emptyForm = {
+  store: "Tesco",
+  name: "",
+  price: "",
+  originalPrice: "",
+  packageSize: "",
+  validUntil: "",
+};
+
 function App() {
   const [active, setActive] = useState("home");
   const [offers, setOffers] = useState([]);
@@ -28,6 +37,9 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState(emptyForm);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     if (active !== "offers") return;
@@ -53,13 +65,17 @@ function App() {
           throw new Error("Soubor s nabídkami má nesprávný formát.");
         }
 
+        const saved = JSON.parse(
+          localStorage.getItem("spajz-manual-offers") || "[]"
+        );
+
         if (!cancelled) {
-          setOffers(data.offers);
+          setOffers([...saved, ...data.offers]);
           setUpdatedAt(data.updated_at);
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err.message);
+          setError(err.message || "Nastala chyba při načítání.");
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -72,6 +88,53 @@ function App() {
       cancelled = true;
     };
   }, [active]);
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setForm((previous) => ({ ...previous, [name]: value }));
+  }
+
+  function addOffer(event) {
+    event.preventDefault();
+
+    const newOffer = {
+      id: Date.now(),
+      store: form.store,
+      name: form.name.trim(),
+      price: Number(form.price),
+      original_price: form.originalPrice
+        ? Number(form.originalPrice)
+        : null,
+      package: form.packageSize.trim(),
+      valid_until: form.validUntil,
+    };
+
+    const saved = JSON.parse(
+      localStorage.getItem("spajz-manual-offers") || "[]"
+    );
+
+    const updated = [newOffer, ...saved];
+
+    localStorage.setItem("spajz-manual-offers", JSON.stringify(updated));
+
+    setOffers((previous) => [newOffer, ...previous]);
+    setForm(emptyForm);
+    setShowForm(false);
+    setSelectedStore("Všechny");
+    setMessage("Nabídka byla uložena.");
+  }
+
+  function deleteOffer(id) {
+    const saved = JSON.parse(
+      localStorage.getItem("spajz-manual-offers") || "[]"
+    );
+
+    const updated = saved.filter((offer) => offer.id !== id);
+
+    localStorage.setItem("spajz-manual-offers", JSON.stringify(updated));
+    setOffers((previous) => previous.filter((offer) => offer.id !== id));
+    setMessage("Nabídka byla odstraněna.");
+  }
 
   const filteredOffers =
     selectedStore === "Všechny"
@@ -132,6 +195,126 @@ function App() {
               Vyber obchod a prohlédni si jeho akční nabídky.
             </p>
 
+            <button
+              onClick={() => {
+                setShowForm(!showForm);
+                setMessage("");
+              }}
+              style={{
+                width: "100%",
+                padding: 15,
+                borderRadius: 16,
+                background: "#5595c8",
+                color: "white",
+                fontWeight: "bold",
+                margin: "12px 0",
+              }}
+            >
+              {showForm ? "Zavřít formulář" : "+ Přidat akční nabídku"}
+            </button>
+
+            {showForm && (
+              <form
+                onSubmit={addOffer}
+                style={{
+                  background: "white",
+                  borderRadius: 20,
+                  padding: 18,
+                  display: "grid",
+                  gap: 12,
+                  boxShadow: "0 4px 15px #718ca012",
+                }}
+              >
+                <h2 style={{ color: "#34536d", fontSize: 19, margin: 0 }}>
+                  Nová akční nabídka
+                </h2>
+
+                <label>Obchod</label>
+                <select
+                  name="store"
+                  value={form.store}
+                  onChange={handleChange}
+                  style={fieldStyle}
+                >
+                  {stores.filter((s) => s !== "Všechny").map((store) => (
+                    <option key={store} value={store}>{store}</option>
+                  ))}
+                </select>
+
+                <label>Název výrobku</label>
+                <input
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="Např. Mléko polotučné"
+                  required
+                  style={fieldStyle}
+                />
+
+                <label>Akční cena v Kč</label>
+                <input
+                  name="price"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={form.price}
+                  onChange={handleChange}
+                  placeholder="Např. 19,90"
+                  required
+                  style={fieldStyle}
+                />
+
+                <label>Původní cena v Kč</label>
+                <input
+                  name="originalPrice"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.originalPrice}
+                  onChange={handleChange}
+                  placeholder="Nepovinné"
+                  style={fieldStyle}
+                />
+
+                <label>Gramáž nebo velikost balení</label>
+                <input
+                  name="packageSize"
+                  value={form.packageSize}
+                  onChange={handleChange}
+                  placeholder="Např. 1 litr nebo 500 g"
+                  style={fieldStyle}
+                />
+
+                <label>Platnost akce do</label>
+                <input
+                  name="validUntil"
+                  type="date"
+                  value={form.validUntil}
+                  onChange={handleChange}
+                  style={fieldStyle}
+                />
+
+                <button
+                  type="submit"
+                  style={{
+                    padding: 14,
+                    borderRadius: 14,
+                    background: "#5595c8",
+                    color: "white",
+                    fontWeight: "bold",
+                  }}
+                >
+                  Uložit nabídku
+                </button>
+              </form>
+            )}
+
+            {message && (
+              <p style={{ color: "#5595c8", fontWeight: "bold" }}>
+                {message}
+              </p>
+            )}
+
             <div style={{
               display: "flex",
               flexWrap: "wrap",
@@ -178,8 +361,7 @@ function App() {
                     : "V tomto obchodě zatím nemáme nabídky."}
                 </h2>
                 <p>
-                  Jakmile připojíme ověřené zdroje letáků,
-                  zobrazí se tady produkty, ceny, balení a slevy.
+                  Přidej nabídku ručně nebo později připojíme ověřené zdroje letáků.
                 </p>
               </section>
             )}
@@ -219,6 +401,21 @@ function App() {
                     )}
                     {packageSize && <p>Balení: {packageSize}</p>}
                     {validUntil && <p>Platnost do: {validUntil}</p>}
+
+                    {offer.id && (
+                      <button
+                        onClick={() => deleteOffer(offer.id)}
+                        style={{
+                          color: "#b36b75",
+                          background: "#fff1f2",
+                          borderRadius: 12,
+                          padding: "9px 13px",
+                          marginTop: 8,
+                        }}
+                      >
+                        Odstranit nabídku
+                      </button>
+                    )}
                   </article>
                 );
               })}
@@ -255,5 +452,15 @@ function App() {
     </div>
   );
 }
+
+const fieldStyle = {
+  width: "100%",
+  padding: 13,
+  border: "1px solid #dce6ee",
+  borderRadius: 12,
+  background: "#f9fbfd",
+  color: "#34536d",
+  font: "inherit",
+};
 
 createRoot(document.getElementById("root")).render(<App />);
