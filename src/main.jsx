@@ -1,7 +1,11 @@
 
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import * as pdfjsLib from "pdfjs-dist";
+import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import "./style.css";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
 const sections = [
   { id: "home", icon: "⌂", label: "Přehled" },
@@ -58,6 +62,12 @@ function App() {
   });
 
   const [shoppingForm, setShoppingForm] = useState(emptyShoppingForm);
+
+  const [pdfStore, setPdfStore] = useState("Tesco");
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfError, setPdfError] = useState("");
+  const [pdfOffers, setPdfOffers] = useState([]);
+  const [pdfFileName, setPdfFileName] = useState("");
 
   useEffect(() => {
     if (active !== "offers") return;
@@ -206,6 +216,215 @@ function App() {
     saveShoppingList(shoppingList.filter((item) => item.id !== id));
   }
 
+  // Spojení textových částí PDF do jednotlivých řádků.
+  async function readPdf(file) {
+    const buffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({
+      data: new Uint8Array(buffer),
+    }).promise;
+
+    const allLines = [];
+
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const page = await pdf.getPage(pageNumber);
+      const content = await page.getTextContent();
+      const rows = new Map();
+
+      for (const item of content.items) {
+        if (!item.str || !item.str.trim()) continue;
+
+        const y = Math.round(item.transform[5] / 3) * 3;
+        const x = item.transform[4];
+
+        if (!rows.has(y)) rows.set(y, []);
+        rows.get(y).push({ x, text: item.str.trim() });
+      }
+
+      const sortedRows = [...rows.entries()].sort(
+        (a, b) => b[0] - a[0]
+      );
+
+      for (const [, parts] of sortedRows) {
+        const line = parts
+          .sort((a, b) => a.x - b.x)
+          .map((part) => part.text)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (line) allLines.push(line);
+      }
+    }
+
+    return allLines;
+  }
+
+  function parsePdfLines(lines, store) {
+    const found = [];
+
+    for (const line of lines) {
+      // Hledá ceny ve formátu například 24,90 Kč nebo 24.90 Kč.
+      const priceMatches = [
+        ...line.matchAll(/(\d{1,4}[,.]\d{2})\s*(?:Kč|kc)\b/gi),
+      ];
+
+      if (priceMatches.length === 0) continue;
+
+      const priceMatch = priceMatches[priceMatches.length - 1];
+      const price = Number(priceMatch[1].replace(",", "."));
+
+      if (!Number.isFinite(price) || price <= 0) continue;
+
+      let name = line
+        .replace(/(\d{1,4}[,.]\d{2})\s*(?:Kč|kc)\b/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (name.length < 3) continue;
+
+      const packageMatch = name.match(
+        /\b\d+(?:[,.]\d+)?\s?(?:kg|g|ml|l|ks|kusů|kusy)\b/i
+      );
+
+      const packageSize = packageMatch ? packageMatch[0] : "";
+
+      name = name
+        .replace(/\b\d+(?:[,.]\d+)?\s?(?:kg|g|ml|l|ks|kusů|kusy)\b/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      // Přeskakuje řádky, které vypadají jako datum nebo technické údaje.
+      if (
+        name.length < 3 ||
+        /platnost|www\.|sleva|ušetříte|akce týdne/i.test(name)
+      ) {
+        continue;
+      }
+
+      found.push({
+        id: Date.now() + Math.random(),
+        store,
+        name,
+        price,
+        original_price: null,
+        package: packageSize,
+        valid_until: "",
+      });
+    }
+
+    // Odstranění duplicit.
+    return found.filter(
+      (item, index, array) =>
+        array.findIndex(
+          (other) =>
+            other.name === item.name &&
+            other.price === item.price
+        ) === index
+    );
+  }
+
+  async function handlePdfUpload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setPdfError("");
+    setPdfOffers([]);
+    setPdfFileName(file.name);
+
+    if (file.type !== "application/pdf") {
+      setPdfError("Vyber prosím soubor PDF.");
+      event.target.value = "";
+      return;
+    }
+
+    setPdfLoading(true);
+
+    try {
+      const lines = await readPdf(file);
+      const found = parsePdfLines(lines, pdfStore);
+
+      if (found.length === 0) {
+        setPdfError(
+          "V PDF se nepodařilo rozpoznat nabídky s cenami. Možná je leták naskenovaný jako obrázek."
+        );
+      } else {
+        setPdfOffers(found);
+        setMessage(
+          `Nalezeno přibližně ${found.length} možných nabídek. Zkontroluj je před uložením.`
+        );
+      }
+    } catch (err) {
+      console.error(err);
+      setPdfError(
+        "PDF se nepodařilo přečíst. Zkus jiný soubor."
+      );
+    } finally {
+      setPdfLoading(false);
+      event.target.value = "";
+    }
+  }
+
+  function updatePdfOffer(id, field, value) {
+    setPdfOffers((previous) =>
+      previous.map((offer) =>
+        offer.id === id
+          ? {
+              ...offer,
+              [field]:
+                field === "price"
+                  ? value
+                  : value,
+            }
+          : offer
+      )
+    );
+  }
+
+  function removePdfOffer(id) {
+    setPdfOffers((previous) =>
+      previous.filter((offer) => offer.id !== id)
+    );
+  }
+
+  function savePdfOffers() {
+    const validOffers = pdfOffers
+      .filter(
+        (offer) =>
+          offer.name.trim() &&
+          Number(offer.price) > 0
+      )
+      .map((offer) => ({
+        ...offer,
+        id: Date.now() + Math.random(),
+        price: Number(offer.price),
+      }));
+
+    if (validOffers.length === 0) {
+      setPdfError("Není tu žádná platná nabídka k uložení.");
+      return;
+    }
+
+    const saved = JSON.parse(
+      localStorage.getItem("spajz-manual-offers") || "[]"
+    );
+
+    const updated = [...validOffers, ...saved];
+
+    localStorage.setItem(
+      "spajz-manual-offers",
+      JSON.stringify(updated)
+    );
+
+    setOffers((previous) => [...validOffers, ...previous]);
+    setPdfOffers([]);
+    setPdfFileName("");
+    setPdfError("");
+    setMessage(
+      `Uloženo ${validOffers.length} nabídek z letáku.`
+    );
+    setSelectedStore("Všechny");
+  }
+
   const filteredOffers =
     selectedStore === "Všechny"
       ? offers
@@ -222,7 +441,10 @@ function App() {
 
   const boughtTotal = shoppingList
     .filter((item) => item.checked)
-    .reduce((sum, item) => sum + item.price * item.quantity, 0);
+    .reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
 
   const formatDate = (date) => {
     if (!date) return "Zatím neaktualizováno";
@@ -240,7 +462,9 @@ function App() {
       </header>
 
       <main className="content">
-        <p className="eyebrow">CHYTŘE NAKOUPENO. DOBŘE UVAŘENO.</p>
+        <p className="eyebrow">
+          CHYTŘE NAKOUPENO. DOBŘE UVAŘENO.
+        </p>
         <h1>{titles[active]}</h1>
 
         {active === "home" && (
@@ -248,7 +472,9 @@ function App() {
             <section className="welcome">
               <div className="welcome-icon">🩵</div>
               <h2>Všechno pro tvoji kuchyni na jednom místě.</h2>
-              <p>Plánuj jídla, sleduj akce a měj nákupy pod kontrolou.</p>
+              <p>
+                Plánuj jídla, sleduj akce a měj nákupy pod kontrolou.
+              </p>
             </section>
 
             <h2 className="section-title">Co dnes potřebuješ?</h2>
@@ -281,7 +507,9 @@ function App() {
               }}
               style={primaryButton}
             >
-              {showForm ? "Zavřít formulář" : "+ Přidat akční nabídku"}
+              {showForm
+                ? "Zavřít formulář"
+                : "+ Přidat akční nabídku"}
             </button>
 
             {showForm && (
@@ -295,9 +523,13 @@ function App() {
                   onChange={handleChange}
                   style={fieldStyle}
                 >
-                  {stores.filter((s) => s !== "Všechny").map((store) => (
-                    <option key={store} value={store}>{store}</option>
-                  ))}
+                  {stores
+                    .filter((s) => s !== "Všechny")
+                    .map((store) => (
+                      <option key={store} value={store}>
+                        {store}
+                      </option>
+                    ))}
                 </select>
 
                 <label>Název výrobku</label>
@@ -357,6 +589,143 @@ function App() {
               </form>
             )}
 
+            <section style={formStyle}>
+              <h2 style={formTitle}>📄 Nahrát leták v PDF</h2>
+              <p style={mutedText}>
+                Vyber PDF letáku z telefonu. Spajz zkusí rozpoznat
+                výrobky a ceny.
+              </p>
+
+              <label>Obchod z letáku</label>
+              <select
+                value={pdfStore}
+                onChange={(e) => setPdfStore(e.target.value)}
+                style={fieldStyle}
+              >
+                {stores
+                  .filter((s) => s !== "Všechny")
+                  .map((store) => (
+                    <option key={store} value={store}>
+                      {store}
+                    </option>
+                  ))}
+              </select>
+
+              <label
+                htmlFor="pdf-upload"
+                style={{
+                  ...primaryButton,
+                  display: "block",
+                  textAlign: "center",
+                  boxSizing: "border-box",
+                  cursor: "pointer",
+                }}
+              >
+                Vybrat PDF z telefonu
+              </label>
+              <input
+                id="pdf-upload"
+                type="file"
+                accept="application/pdf,.pdf"
+                onChange={handlePdfUpload}
+                style={{ display: "none" }}
+              />
+
+              {pdfLoading && <p>Čtu leták, chvilku strpení…</p>}
+
+              {pdfFileName && (
+                <p style={mutedText}>Soubor: {pdfFileName}</p>
+              )}
+
+              {pdfError && (
+                <p style={{ color: "#b36b75", fontWeight: "bold" }}>
+                  {pdfError}
+                </p>
+              )}
+
+              {pdfOffers.length > 0 && (
+                <>
+                  <h3 style={formTitle}>
+                    Zkontroluj rozpoznané nabídky
+                  </h3>
+                  <p style={mutedText}>
+                    Údaje mohou být nepřesné. Před uložením oprav názvy
+                    a ceny.
+                  </p>
+
+                  <div style={{ display: "grid", gap: 12 }}>
+                    {pdfOffers.map((offer) => (
+                      <article
+                        key={offer.id}
+                        style={{
+                          ...cardStyle,
+                          border: "1px solid #dceeff",
+                        }}
+                      >
+                        <label>Název výrobku</label>
+                        <input
+                          value={offer.name}
+                          onChange={(e) =>
+                            updatePdfOffer(
+                              offer.id,
+                              "name",
+                              e.target.value
+                            )
+                          }
+                          style={fieldStyle}
+                        />
+
+                        <label>Cena v Kč</label>
+                        <input
+                          type="number"
+                          min="0.01"
+                          step="0.01"
+                          value={offer.price}
+                          onChange={(e) =>
+                            updatePdfOffer(
+                              offer.id,
+                              "price",
+                              e.target.value
+                            )
+                          }
+                          style={fieldStyle}
+                        />
+
+                        <label>Balení</label>
+                        <input
+                          value={offer.package}
+                          onChange={(e) =>
+                            updatePdfOffer(
+                              offer.id,
+                              "package",
+                              e.target.value
+                            )
+                          }
+                          style={fieldStyle}
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => removePdfOffer(offer.id)}
+                          style={deleteButton}
+                        >
+                          Odebrat tuto nabídku
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={savePdfOffers}
+                    style={primaryButton}
+                  >
+                    Uložit zkontrolované nabídky
+                  </button>
+                </>
+              )}
+            </section>
+
             {message && (
               <p style={{ color: "#5595c8", fontWeight: "bold" }}>
                 {message}
@@ -386,6 +755,7 @@ function App() {
             </p>
 
             {loading && <p>Načítám nabídky…</p>}
+
             {error && (
               <section className="placeholder">
                 <p>{error}</p>
@@ -401,7 +771,7 @@ function App() {
                     : "V tomto obchodě zatím nemáme nabídky."}
                 </h2>
                 <p>
-                  Přidej nabídku ručně nebo později připojíme ověřené zdroje letáků.
+                  Přidej nabídku ručně nebo nahraj PDF letáku.
                 </p>
               </section>
             )}
@@ -440,7 +810,9 @@ function App() {
                   )}
 
                   {(offer.valid_until || offer.platnost_do) && (
-                    <p>Platnost do: {offer.valid_until || offer.platnost_do}</p>
+                    <p>
+                      Platnost do: {offer.valid_until || offer.platnost_do}
+                    </p>
                   )}
 
                   {offer.id && (
@@ -467,7 +839,9 @@ function App() {
         {active === "shopping" && (
           <>
             <section style={summaryStyle}>
-              <p style={mutedText}>Celková cena nákupního seznamu</p>
+              <p style={mutedText}>
+                Celková cena nákupního seznamu
+              </p>
               <h2
                 style={{
                   color: "#34536d",
@@ -477,7 +851,9 @@ function App() {
               >
                 {total.toFixed(2)} Kč
               </h2>
-              <p style={mutedText}>Nakoupeno: {boughtTotal.toFixed(2)} Kč</p>
+              <p style={mutedText}>
+                Nakoupeno: {boughtTotal.toFixed(2)} Kč
+              </p>
               <p style={mutedText}>
                 Zbývá: {(total - boughtTotal).toFixed(2)} Kč
               </p>
@@ -564,9 +940,13 @@ function App() {
                 style={fieldStyle}
               >
                 <option value="">Bez výběru</option>
-                {stores.filter((s) => s !== "Všechny").map((store) => (
-                  <option key={store} value={store}>{store}</option>
-                ))}
+                {stores
+                  .filter((s) => s !== "Všechny")
+                  .map((store) => (
+                    <option key={store} value={store}>
+                      {store}
+                    </option>
+                  ))}
               </select>
 
               <button type="submit" style={primaryButton}>
@@ -629,7 +1009,9 @@ function App() {
                       </p>
 
                       {item.store && (
-                        <p style={mutedText}>Obchod: {item.store}</p>
+                        <p style={mutedText}>
+                          Obchod: {item.store}
+                        </p>
                       )}
 
                       <strong style={{ color: "#34536d" }}>
