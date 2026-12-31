@@ -201,23 +201,7 @@ function App() {
     };
 
     saveShoppingList([item, ...shoppingList]);
-    setMessage("Výrobek byl přidán do nákupního seznamu.");
-    setActive("shopping");
-  }
-
-  function toggleShoppingItem(id) {
-    saveShoppingList(
-      shoppingList.map((item) =>
-        item.id === id ? { ...item, checked: !item.checked } : item
-      )
-    );
-  }
-
-  function deleteShoppingItem(id) {
-    saveShoppingList(shoppingList.filter((item) => item.id !== id));
-  }
-
-  // Spojení textových částí PDF do jednotlivých řádků.
+      // Čtení textu z PDF.
   async function readPdf(file) {
     const buffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({
@@ -260,13 +244,64 @@ function App() {
     return allLines;
   }
 
+  // Rozpoznávání textu z obrázků pomocí OCR.
+  async function readPdfWithOcr(file) {
+    const buffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({
+      data: new Uint8Array(buffer),
+    }).promise;
+
+    const worker = await createWorker("ces");
+    const allLines = [];
+
+    try {
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        setMessage(
+          `OCR čte stránku ${pageNumber} z ${pdf.numPages}…`
+        );
+
+        const page = await pdf.getPage(pageNumber);
+        const viewport = page.getViewport({ scale: 2 });
+
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        await page.render({
+          canvasContext: context,
+          viewport,
+        }).promise;
+
+        const result = await worker.recognize(canvas);
+        const text = result.data.text || "";
+
+        allLines.push(
+          ...text
+            .split(/\n/)
+            .map((line) => line.trim())
+            .filter(Boolean)
+        );
+
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+    } finally {
+      await worker.terminate();
+    }
+
+    return allLines;
+  }
+
   function parsePdfLines(lines, store) {
     const found = [];
 
     for (const line of lines) {
-      // Hledá ceny ve formátu například 24,90 Kč nebo 24.90 Kč.
       const priceMatches = [
-        ...line.matchAll(/(\d{1,4}[,.]\d{2})\s*(?:Kč|kc)\b/gi),
+        ...line.matchAll(
+          /(\d{1,4}[,.]\d{2})\s*(?:Kč|kc)?/gi
+        ),
       ];
 
       if (priceMatches.length === 0) continue;
@@ -274,10 +309,16 @@ function App() {
       const priceMatch = priceMatches[priceMatches.length - 1];
       const price = Number(priceMatch[1].replace(",", "."));
 
-      if (!Number.isFinite(price) || price <= 0) continue;
+      if (
+        !Number.isFinite(price) ||
+        price <= 0 ||
+        price > 100000
+      ) {
+        continue;
+      }
 
       let name = line
-        .replace(/(\d{1,4}[,.]\d{2})\s*(?:Kč|kc)\b/gi, "")
+        .replace(/(\d{1,4}[,.]\d{2})\s*(?:Kč|kc)?/gi, "")
         .replace(/\s+/g, " ")
         .trim();
 
@@ -290,11 +331,13 @@ function App() {
       const packageSize = packageMatch ? packageMatch[0] : "";
 
       name = name
-        .replace(/\b\d+(?:[,.]\d+)?\s?(?:kg|g|ml|l|ks|kusů|kusy)\b/gi, "")
+        .replace(
+          /\b\d+(?:[,.]\d+)?\s?(?:kg|g|ml|l|ks|kusů|kusy)\b/gi,
+          ""
+        )
         .replace(/\s+/g, " ")
         .trim();
 
-      // Přeskakuje řádky, které vypadají jako datum nebo technické údaje.
       if (
         name.length < 3 ||
         /platnost|www\.|sleva|ušetříte|akce týdne/i.test(name)
@@ -313,7 +356,6 @@ function App() {
       });
     }
 
-    // Odstranění duplicit.
     return found.filter(
       (item, index, array) =>
         array.findIndex(
@@ -322,6 +364,59 @@ function App() {
             other.price === item.price
         ) === index
     );
+  }
+
+  async function handlePdfUpload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setPdfError("");
+    setPdfOffers([]);
+    setPdfFileName(file.name);
+    setMessage("");
+
+    if (file.type !== "application/pdf") {
+      setPdfError("Vyber prosím soubor PDF.");
+      event.target.value = "";
+      return;
+    }
+
+    setPdfLoading(true);
+
+    try {
+      setMessage("Nejdřív zkouším přečíst text PDF…");
+
+      let lines = await readPdf(file);
+      let found = parsePdfLines(lines, pdfStore);
+
+      if (found.length === 0) {
+        setMessage("Text se nepodařilo rozpoznat. Spouštím OCR…");
+
+        lines = await readPdfWithOcr(file);
+        found = parsePdfLines(lines, pdfStore);
+      }
+
+      if (found.length === 0) {
+        setPdfError(
+          "Ani pomocí OCR se nepodařilo rozpoznat nabídky. Zkusíme ještě upravit rozpoznávání tohoto letáku."
+        );
+        setMessage("");
+      } else {
+        setPdfOffers(found);
+        setMessage(
+          `Nalezeno přibližně ${found.length} možných nabídek. Zkontroluj je před uložením.`
+        );
+      }
+    } catch (err) {
+      console.error(err);
+      setPdfError(
+        "PDF se nepodařilo přečíst. Zkus jiný soubor."
+      );
+      setMessage("");
+    } finally {
+      setPdfLoading(false);
+      event.target.value = "";
+    }
   }
 
   async function handlePdfUpload(event) {
