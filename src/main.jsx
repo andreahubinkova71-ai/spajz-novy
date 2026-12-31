@@ -1239,5 +1239,4 @@ const deleteButton = {
   borderRadius: 12,
   padding: "9px 13px",
 };
-}
 createRoot(document.getElementById("root")).render(<App />);
