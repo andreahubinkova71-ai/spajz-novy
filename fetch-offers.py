@@ -133,7 +133,7 @@ def main():
             "store_type": "Hypermarket",
             "index": BASE + "/tesco-letak/hypermarket/",
             "path": "/tesco-letak/od-",
-            "word": "hypermarkety",
+            "word": "hypermarket",
             "label": "Tesco Hypermarket",
             "prefix": "tesco-hm"
         },
@@ -142,7 +142,7 @@ def main():
             "store_type": "Supermarket",
             "index": BASE + "/tesco-letak/supermarket/",
             "path": "/tesco-letak/od-",
-            "word": "supermarkety",
+            "word": "supermarket",
             "label": "Tesco Supermarket",
             "prefix": "tesco-sm"
         }
