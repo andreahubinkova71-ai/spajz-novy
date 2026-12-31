@@ -11,6 +11,8 @@ const sections = [
   { id: "pantry", icon: "🥫", label: "Zásoby" },
 ];
 
+const stores = ["Všechny", "Tesco", "Albert", "Lidl", "Kaufland", "Billa"];
+
 const titles = {
   home: "Vítej ve své kuchyni!",
   offers: "Akční nabídky",
@@ -22,8 +24,10 @@ const titles = {
 function App() {
   const [active, setActive] = useState("home");
   const [offers, setOffers] = useState([]);
+  const [selectedStore, setSelectedStore] = useState("Všechny");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [updatedAt, setUpdatedAt] = useState(null);
 
   useEffect(() => {
     if (active !== "offers") return;
@@ -40,7 +44,7 @@ function App() {
         );
 
         if (!response.ok) {
-          throw new Error("Soubor s nabídkami se nepodařilo načíst.");
+          throw new Error("Nabídky se nepodařilo načíst.");
         }
 
         const data = await response.json();
@@ -51,10 +55,11 @@ function App() {
 
         if (!cancelled) {
           setOffers(data.offers);
+          setUpdatedAt(data.updated_at);
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err.message || "Nastala chyba při načítání.");
+          setError(err.message);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -67,6 +72,23 @@ function App() {
       cancelled = true;
     };
   }, [active]);
+
+  const filteredOffers =
+    selectedStore === "Všechny"
+      ? offers
+      : offers.filter(
+          (offer) =>
+            (offer.store || offer.obchod || "").toLowerCase() ===
+            selectedStore.toLowerCase()
+        );
+
+  const formatDate = (date) => {
+    if (!date) return "Zatím neaktualizováno";
+    const parsed = new Date(date);
+    return Number.isNaN(parsed.getTime())
+      ? date
+      : parsed.toLocaleString("cs-CZ");
+  };
 
   return (
     <div className="app">
@@ -105,40 +127,103 @@ function App() {
         )}
 
         {active === "offers" && (
-          <section className="placeholder">
-            {loading ? (
-              <p>Načítám nabídky…</p>
-            ) : error ? (
-              <p>{error}</p>
-            ) : offers.length === 0 ? (
-              <>
-                <div className="placeholder-icon">🛍️</div>
-                <h2>Zatím tu nejsou žádné nabídky.</h2>
-                <p>
-                  Jakmile připojíme ověřený zdroj akčních letáků,
-                  zobrazí se tady produkty, ceny a platnost akcí.
-                </p>
-              </>
-            ) : (
-              <div>
-                {offers.map((offer, index) => (
-                  <article key={offer.id || index}>
-                    <h2>{offer.name || offer.product || "Produkt"}</h2>
-                    <p>Obchod: {offer.store || offer.obchod || "Neuvedeno"}</p>
-                    <p>
-                      Cena: {offer.price ?? offer.cena ?? "Neuvedena"} Kč
-                    </p>
-                    <p>
-                      Balení: {offer.package || offer.baleni || "Neuvedeno"}
-                    </p>
-                    <p>
-                      Platnost: {offer.valid_until || offer.platnost_do || "Neuvedena"}
-                    </p>
-                  </article>
-                ))}
-              </div>
+          <>
+            <p style={{ color: "#8299ab", fontSize: 13 }}>
+              Vyber obchod a prohlédni si jeho akční nabídky.
+            </p>
+
+            <div style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 8,
+              margin: "18px 0"
+            }}>
+              {stores.map((store) => (
+                <button
+                  key={store}
+                  onClick={() => setSelectedStore(store)}
+                  style={{
+                    padding: "10px 14px",
+                    borderRadius: 18,
+                    background: selectedStore === store ? "#5595c8" : "#ffffff",
+                    color: selectedStore === store ? "#ffffff" : "#456078",
+                    border: "1px solid #dceeff",
+                    fontWeight: "bold",
+                    fontSize: 12
+                  }}
+                >
+                  {store}
+                </button>
+              ))}
+            </div>
+
+            <p style={{ color: "#8299ab", fontSize: 12 }}>
+              Poslední aktualizace: {formatDate(updatedAt)}
+            </p>
+
+            {loading && <p>Načítám nabídky…</p>}
+
+            {error && (
+              <section className="placeholder">
+                <p>{error}</p>
+              </section>
             )}
-          </section>
+
+            {!loading && !error && filteredOffers.length === 0 && (
+              <section className="placeholder">
+                <div className="placeholder-icon">🛍️</div>
+                <h2>
+                  {offers.length === 0
+                    ? "Zatím tu nejsou žádné nabídky."
+                    : "V tomto obchodě zatím nemáme nabídky."}
+                </h2>
+                <p>
+                  Jakmile připojíme ověřené zdroje letáků,
+                  zobrazí se tady produkty, ceny, balení a slevy.
+                </p>
+              </section>
+            )}
+
+            <div style={{ display: "grid", gap: 12 }}>
+              {filteredOffers.map((offer, index) => {
+                const name = offer.name || offer.product || offer.nazev || "Produkt";
+                const price = offer.price ?? offer.cena;
+                const oldPrice = offer.original_price ?? offer.puvodni_cena;
+                const packageSize = offer.package || offer.baleni || offer.gramaz;
+                const store = offer.store || offer.obchod || "Obchod neuveden";
+                const validUntil = offer.valid_until || offer.platnost_do;
+
+                return (
+                  <article
+                    key={offer.id || index}
+                    style={{
+                      background: "#ffffff",
+                      borderRadius: 20,
+                      padding: 18,
+                      boxShadow: "0 4px 15px #718ca012"
+                    }}
+                  >
+                    <small style={{ color: "#5595c8", fontWeight: "bold" }}>
+                      {store}
+                    </small>
+                    <h2 style={{ color: "#34536d", fontSize: 18 }}>
+                      {name}
+                    </h2>
+                    <p style={{ fontSize: 20, fontWeight: "bold", color: "#34536d" }}>
+                      {price != null ? `${price} Kč` : "Cena neuvedena"}
+                    </p>
+                    {oldPrice != null && (
+                      <p style={{ color: "#91a8ba", textDecoration: "line-through" }}>
+                        Původně {oldPrice} Kč
+                      </p>
+                    )}
+                    {packageSize && <p>Balení: {packageSize}</p>}
+                    {validUntil && <p>Platnost do: {validUntil}</p>}
+                  </article>
+                );
+              })}
+            </div>
+          </>
         )}
 
         {active !== "home" && active !== "offers" && (
