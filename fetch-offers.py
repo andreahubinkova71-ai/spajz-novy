@@ -39,6 +39,19 @@ def find_leaflet(index_url, path_prefix, required_word, label):
 
     for link in soup.find_all("a", href=True):
         href = link["href"]
+
+        if path_prefix in href and required_word in href.lower():
+            candidates.append(urljoin(BASE, href))
+
+    if not candidates:
+        raise RuntimeError(
+            f"Nepodařilo se najít aktuální leták: {label}."
+        )
+
+    return candidates[0]
+
+    for link in soup.find_all("a", href=True):
+        href = link["href"]
         context = " ".join(link.parent.get_text(" ", strip=True).split())
         full_text = (
             link.get_text(" ", strip=True) + " " + context
