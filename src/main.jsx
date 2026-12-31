@@ -159,56 +159,39 @@ function App() {
     localStorage.setItem("spajz-shopping-list", JSON.stringify(updated));
   }
 
- function addShoppingItem(event) {
-  event.preventDefault();
+  function addShoppingItem(event) {
+    event.preventDefault();
 
-  const item = {
-    id: Date.now(),
-    name: shoppingForm.name.trim(),
-    quantity: Number(shoppingForm.quantity),
-    packageSize: shoppingForm.packageSize.trim(),
-    price: Number(shoppingForm.price),
-    store: shoppingForm.store.trim(),
-    checked: false,
-  };
-
-  saveShoppingList([item, ...shoppingList]);
-  setShoppingForm(emptyShoppingForm);
-}
-
-function addOfferToShopping(offer) {
-  const item = {
-    id: Date.now(),
-    name: offer.name || offer.product || offer.nazev || "Produkt",
-    quantity: 1,
-    packageSize: offer.package || offer.baleni || offer.gramaz || "",
-    price: Number(String(offer.price ?? offer.cena ?? 0).replace(",", ".")),
-    store: offer.store || offer.obchod || "",
-    checked: false,
-  };
-
-  saveShoppingList([item, ...shoppingList]);
-  setMessage("Výrobek byl přidán do nákupního seznamu.");
-  setActive("shopping");
-}
-    function addOfferToShopping(offer) {
-  const item = {
-    id: Date.now(),
-    name: offer.name || offer.product || offer.nazev || "Produkt",
-    quantity: 1,
-    packageSize: offer.package || offer.baleni || offer.gramaz || "",
-    price: Number(String(offer.price ?? offer.cena ?? 0).replace(",", ".")),
-    store: offer.store || offer.obchod || "",
-    checked: false,
-  };
-
-  saveShoppingList([item, ...shoppingList]);
-  setMessage("Výrobek byl přidán do nákupního seznamu.");
-  setActive("shopping");
-}
+    const item = {
+      id: Date.now(),
+      name: shoppingForm.name.trim(),
+      quantity: Number(shoppingForm.quantity),
+      packageSize: shoppingForm.packageSize.trim(),
+      price: Number(shoppingForm.price),
+      store: shoppingForm.store.trim(),
+      checked: false,
+    };
 
     saveShoppingList([item, ...shoppingList]);
     setShoppingForm(emptyShoppingForm);
+  }
+
+  function addOfferToShopping(offer) {
+    const item = {
+      id: Date.now(),
+      name: offer.name || offer.product || offer.nazev || "Produkt",
+      quantity: 1,
+      packageSize: offer.package || offer.baleni || offer.gramaz || "",
+      price: Number(
+        String(offer.price ?? offer.cena ?? 0).replace(",", ".")
+      ),
+      store: offer.store || offer.obchod || "",
+      checked: false,
+    };
+
+    saveShoppingList([item, ...shoppingList]);
+    setMessage("Výrobek byl přidán do nákupního seznamu.");
+    setActive("shopping");
   }
 
   function toggleShoppingItem(id) {
@@ -306,32 +289,79 @@ function addOfferToShopping(offer) {
                 <h2 style={formTitle}>Nová akční nabídka</h2>
 
                 <label>Obchod</label>
-                <select name="store" value={form.store} onChange={handleChange} style={fieldStyle}>
+                <select
+                  name="store"
+                  value={form.store}
+                  onChange={handleChange}
+                  style={fieldStyle}
+                >
                   {stores.filter((s) => s !== "Všechny").map((store) => (
                     <option key={store} value={store}>{store}</option>
                   ))}
                 </select>
 
                 <label>Název výrobku</label>
-                <input name="name" value={form.name} onChange={handleChange} placeholder="Např. Mléko polotučné" required style={fieldStyle} />
+                <input
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="Např. Mléko polotučné"
+                  required
+                  style={fieldStyle}
+                />
 
                 <label>Akční cena v Kč</label>
-                <input name="price" type="number" min="0.01" step="0.01" value={form.price} onChange={handleChange} required style={fieldStyle} />
+                <input
+                  name="price"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={form.price}
+                  onChange={handleChange}
+                  required
+                  style={fieldStyle}
+                />
 
                 <label>Původní cena v Kč</label>
-                <input name="originalPrice" type="number" min="0" step="0.01" value={form.originalPrice} onChange={handleChange} style={fieldStyle} />
+                <input
+                  name="originalPrice"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.originalPrice}
+                  onChange={handleChange}
+                  style={fieldStyle}
+                />
 
                 <label>Gramáž nebo velikost balení</label>
-                <input name="packageSize" value={form.packageSize} onChange={handleChange} placeholder="Např. 1 litr nebo 500 g" style={fieldStyle} />
+                <input
+                  name="packageSize"
+                  value={form.packageSize}
+                  onChange={handleChange}
+                  placeholder="Např. 1 litr nebo 500 g"
+                  style={fieldStyle}
+                />
 
                 <label>Platnost akce do</label>
-                <input name="validUntil" type="date" value={form.validUntil} onChange={handleChange} style={fieldStyle} />
+                <input
+                  name="validUntil"
+                  type="date"
+                  value={form.validUntil}
+                  onChange={handleChange}
+                  style={fieldStyle}
+                />
 
-                <button type="submit" style={primaryButton}>Uložit nabídku</button>
+                <button type="submit" style={primaryButton}>
+                  Uložit nabídku
+                </button>
               </form>
             )}
 
-            {message && <p style={{ color: "#5595c8", fontWeight: "bold" }}>{message}</p>}
+            {message && (
+              <p style={{ color: "#5595c8", fontWeight: "bold" }}>
+                {message}
+              </p>
+            )}
 
             <div style={filterStyle}>
               {stores.map((store) => (
@@ -340,8 +370,10 @@ function addOfferToShopping(offer) {
                   onClick={() => setSelectedStore(store)}
                   style={{
                     ...filterButton,
-                    background: selectedStore === store ? "#5595c8" : "#ffffff",
-                    color: selectedStore === store ? "#ffffff" : "#456078",
+                    background:
+                      selectedStore === store ? "#5595c8" : "#ffffff",
+                    color:
+                      selectedStore === store ? "#ffffff" : "#456078",
                   }}
                 >
                   {store}
@@ -354,32 +386,78 @@ function addOfferToShopping(offer) {
             </p>
 
             {loading && <p>Načítám nabídky…</p>}
-            {error && <section className="placeholder"><p>{error}</p></section>}
+            {error && (
+              <section className="placeholder">
+                <p>{error}</p>
+              </section>
+            )}
 
             {!loading && !error && filteredOffers.length === 0 && (
               <section className="placeholder">
                 <div className="placeholder-icon">🛍️</div>
-                <h2>{offers.length === 0 ? "Zatím tu nejsou žádné nabídky." : "V tomto obchodě zatím nemáme nabídky."}</h2>
-                <p>Přidej nabídku ručně nebo později připojíme ověřené zdroje letáků.</p>
+                <h2>
+                  {offers.length === 0
+                    ? "Zatím tu nejsou žádné nabídky."
+                    : "V tomto obchodě zatím nemáme nabídky."}
+                </h2>
+                <p>
+                  Přidej nabídku ručně nebo později připojíme ověřené zdroje letáků.
+                </p>
               </section>
             )}
 
             <div style={{ display: "grid", gap: 12 }}>
               {filteredOffers.map((offer, index) => (
                 <article key={offer.id || index} style={cardStyle}>
-                  <small style={{ color: "#5595c8", fontWeight: "bold" }}>{offer.store || offer.obchod || "Obchod neuveden"}</small>
-                  <h2 style={formTitle}>{offer.name || offer.product || offer.nazev || "Produkt"}</h2>
-                  <p style={{ fontSize: 20, fontWeight: "bold", color: "#34536d" }}>{offer.price ?? offer.cena ?? "Cena neuvedena"} Kč</p>
-                  {(offer.original_price ?? offer.puvodni_cena) != null && <p style={mutedText}>Původně {offer.original_price ?? offer.puvodni_cena} Kč</p>}
-                  {(offer.package || offer.baleni || offer.gramaz) && <p>Balení: {offer.package || offer.baleni || offer.gramaz}</p>}
-                  {(offer.valid_until || offer.platnost_do) && <p>Platnost do: {offer.valid_until || offer.platnost_do}</p>}
-                  {offer.id && <button onClick={() => deleteOffer(offer.id)} style={deleteButton}>Odstranit nabídku</button>}
+                  <small style={{ color: "#5595c8", fontWeight: "bold" }}>
+                    {offer.store || offer.obchod || "Obchod neuveden"}
+                  </small>
+
+                  <h2 style={formTitle}>
+                    {offer.name || offer.product || offer.nazev || "Produkt"}
+                  </h2>
+
+                  <p
+                    style={{
+                      fontSize: 20,
+                      fontWeight: "bold",
+                      color: "#34536d",
+                    }}
+                  >
+                    {offer.price ?? offer.cena ?? "Cena neuvedena"} Kč
+                  </p>
+
+                  {(offer.original_price ?? offer.puvodni_cena) != null && (
+                    <p style={mutedText}>
+                      Původně {offer.original_price ?? offer.puvodni_cena} Kč
+                    </p>
+                  )}
+
+                  {(offer.package || offer.baleni || offer.gramaz) && (
+                    <p>
+                      Balení: {offer.package || offer.baleni || offer.gramaz}
+                    </p>
+                  )}
+
+                  {(offer.valid_until || offer.platnost_do) && (
+                    <p>Platnost do: {offer.valid_until || offer.platnost_do}</p>
+                  )}
+
+                  {offer.id && (
+                    <button
+                      onClick={() => deleteOffer(offer.id)}
+                      style={deleteButton}
+                    >
+                      Odstranit nabídku
+                    </button>
+                  )}
+
                   <button
-  onClick={() => addOfferToShopping(offer)}
-  style={primaryButton}
->
-  + Přidat do nákupu
-</button>
+                    onClick={() => addOfferToShopping(offer)}
+                    style={primaryButton}
+                  >
+                    + Přidat do nákupu
+                  </button>
                 </article>
               ))}
             </div>
@@ -390,10 +468,26 @@ function addOfferToShopping(offer) {
           <>
             <section style={summaryStyle}>
               <p style={mutedText}>Celková cena nákupního seznamu</p>
-              <h2 style={{ color: "#34536d", fontSize: 28, margin: "5px 0" }}>{total.toFixed(2)} Kč</h2>
+              <h2
+                style={{
+                  color: "#34536d",
+                  fontSize: 28,
+                  margin: "5px 0",
+                }}
+              >
+                {total.toFixed(2)} Kč
+              </h2>
               <p style={mutedText}>Nakoupeno: {boughtTotal.toFixed(2)} Kč</p>
-              <p style={mutedText}>Zbývá: {(total - boughtTotal).toFixed(2)} Kč</p>
+              <p style={mutedText}>
+                Zbývá: {(total - boughtTotal).toFixed(2)} Kč
+              </p>
             </section>
+
+            {message && (
+              <p style={{ color: "#5595c8", fontWeight: "bold" }}>
+                {message}
+              </p>
+            )}
 
             <form onSubmit={addShoppingItem} style={formStyle}>
               <h2 style={formTitle}>Přidat do nákupu</h2>
@@ -401,7 +495,12 @@ function addOfferToShopping(offer) {
               <label>Název potraviny</label>
               <input
                 value={shoppingForm.name}
-                onChange={(e) => setShoppingForm({ ...shoppingForm, name: e.target.value })}
+                onChange={(e) =>
+                  setShoppingForm({
+                    ...shoppingForm,
+                    name: e.target.value,
+                  })
+                }
                 placeholder="Např. Mléko"
                 required
                 style={fieldStyle}
@@ -413,7 +512,12 @@ function addOfferToShopping(offer) {
                 min="1"
                 step="1"
                 value={shoppingForm.quantity}
-                onChange={(e) => setShoppingForm({ ...shoppingForm, quantity: e.target.value })}
+                onChange={(e) =>
+                  setShoppingForm({
+                    ...shoppingForm,
+                    quantity: e.target.value,
+                  })
+                }
                 required
                 style={fieldStyle}
               />
@@ -421,7 +525,12 @@ function addOfferToShopping(offer) {
               <label>Velikost jednoho balení</label>
               <input
                 value={shoppingForm.packageSize}
-                onChange={(e) => setShoppingForm({ ...shoppingForm, packageSize: e.target.value })}
+                onChange={(e) =>
+                  setShoppingForm({
+                    ...shoppingForm,
+                    packageSize: e.target.value,
+                  })
+                }
                 placeholder="Např. 1 litr nebo 500 g"
                 style={fieldStyle}
               />
@@ -432,7 +541,12 @@ function addOfferToShopping(offer) {
                 min="0"
                 step="0.01"
                 value={shoppingForm.price}
-                onChange={(e) => setShoppingForm({ ...shoppingForm, price: e.target.value })}
+                onChange={(e) =>
+                  setShoppingForm({
+                    ...shoppingForm,
+                    price: e.target.value,
+                  })
+                }
                 placeholder="Např. 24,90"
                 required
                 style={fieldStyle}
@@ -441,7 +555,12 @@ function addOfferToShopping(offer) {
               <label>Obchod (nepovinné)</label>
               <select
                 value={shoppingForm.store}
-                onChange={(e) => setShoppingForm({ ...shoppingForm, store: e.target.value })}
+                onChange={(e) =>
+                  setShoppingForm({
+                    ...shoppingForm,
+                    store: e.target.value,
+                  })
+                }
                 style={fieldStyle}
               >
                 <option value="">Bez výběru</option>
@@ -450,7 +569,9 @@ function addOfferToShopping(offer) {
                 ))}
               </select>
 
-              <button type="submit" style={primaryButton}>+ Přidat položku</button>
+              <button type="submit" style={primaryButton}>
+                + Přidat položku
+              </button>
             </form>
 
             <h2 className="section-title">Co potřebuješ koupit?</h2>
@@ -465,21 +586,63 @@ function addOfferToShopping(offer) {
 
             <div style={{ display: "grid", gap: 10 }}>
               {shoppingList.map((item) => (
-                <article key={item.id} style={{ ...cardStyle, opacity: item.checked ? 0.6 : 1 }}>
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+                <article
+                  key={item.id}
+                  style={{
+                    ...cardStyle,
+                    opacity: item.checked ? 0.6 : 1,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: 10,
+                    }}
+                  >
                     <input
                       type="checkbox"
                       checked={item.checked}
                       onChange={() => toggleShoppingItem(item.id)}
-                      style={{ width: 21, height: 21, marginTop: 4 }}
+                      style={{
+                        width: 21,
+                        height: 21,
+                        marginTop: 4,
+                      }}
                     />
+
                     <div style={{ flex: 1 }}>
-                      <h3 style={{ margin: "0 0 7px", color: "#34536d", textDecoration: item.checked ? "line-through" : "none" }}>{item.name}</h3>
-                      <p style={mutedText}>{item.quantity} × {item.packageSize || "balení"}</p>
-                      {item.store && <p style={mutedText}>Obchod: {item.store}</p>}
-                      <strong style={{ color: "#34536d" }}>{(item.quantity * item.price).toFixed(2)} Kč</strong>
+                      <h3
+                        style={{
+                          margin: "0 0 7px",
+                          color: "#34536d",
+                          textDecoration: item.checked
+                            ? "line-through"
+                            : "none",
+                        }}
+                      >
+                        {item.name}
+                      </h3>
+
+                      <p style={mutedText}>
+                        {item.quantity} × {item.packageSize || "balení"}
+                      </p>
+
+                      {item.store && (
+                        <p style={mutedText}>Obchod: {item.store}</p>
+                      )}
+
+                      <strong style={{ color: "#34536d" }}>
+                        {(item.quantity * item.price).toFixed(2)} Kč
+                      </strong>
                     </div>
-                    <button onClick={() => deleteShoppingItem(item.id)} style={deleteButton}>Smazat</button>
+
+                    <button
+                      onClick={() => deleteShoppingItem(item.id)}
+                      style={deleteButton}
+                    >
+                      Smazat
+                    </button>
                   </div>
                 </article>
               ))}
@@ -487,19 +650,32 @@ function addOfferToShopping(offer) {
           </>
         )}
 
-        {active !== "home" && active !== "offers" && active !== "shopping" && (
-          <section className="placeholder">
-            <div className="placeholder-icon">{sections.find((item) => item.id === active)?.icon}</div>
-            <h2>{titles[active]}</h2>
-            <p>Tuhle část teď společně vytvoříme.</p>
-            <button className="back-button" onClick={() => setActive("home")}>Zpět na přehled</button>
-          </section>
-        )}
+        {active !== "home" &&
+          active !== "offers" &&
+          active !== "shopping" && (
+            <section className="placeholder">
+              <div className="placeholder-icon">
+                {sections.find((item) => item.id === active)?.icon}
+              </div>
+              <h2>{titles[active]}</h2>
+              <p>Tuhle část teď společně vytvoříme.</p>
+              <button
+                className="back-button"
+                onClick={() => setActive("home")}
+              >
+                Zpět na přehled
+              </button>
+            </section>
+          )}
       </main>
 
       <nav className="bottom-nav">
         {sections.map((item) => (
-          <button key={item.id} className={active === item.id ? "nav-item active" : "nav-item"} onClick={() => setActive(item.id)}>
+          <button
+            key={item.id}
+            className={active === item.id ? "nav-item active" : "nav-item"}
+            onClick={() => setActive(item.id)}
+          >
             <span>{item.icon}</span>
             <small>{item.label}</small>
           </button>
