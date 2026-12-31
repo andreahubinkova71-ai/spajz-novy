@@ -145,7 +145,12 @@ def main():
         json.dumps(data, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
-
+    public_file = Path("public/data/offers.json")
+    public_file.parent.mkdir(parents=True, exist_ok=True)
+    public_file.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2),
+        encoding="utf-8"
+    )
     print(f"Načteno {len(offers)} nabídek Albert Hypermarket.")
     print("Zdroj:", leaflet_url)
 
