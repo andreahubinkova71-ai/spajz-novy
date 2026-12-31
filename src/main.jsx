@@ -159,18 +159,38 @@ function App() {
     localStorage.setItem("spajz-shopping-list", JSON.stringify(updated));
   }
 
-  function addShoppingItem(event) {
-    event.preventDefault();
+ function addShoppingItem(event) {
+  event.preventDefault();
 
-    const item = {
-      id: Date.now(),
-      name: shoppingForm.name.trim(),
-      quantity: Number(shoppingForm.quantity),
-      packageSize: shoppingForm.packageSize.trim(),
-      price: Number(shoppingForm.price),
-      store: shoppingForm.store.trim(),
-      checked: false,
-    };
+  const item = {
+    id: Date.now(),
+    name: shoppingForm.name.trim(),
+    quantity: Number(shoppingForm.quantity),
+    packageSize: shoppingForm.packageSize.trim(),
+    price: Number(shoppingForm.price),
+    store: shoppingForm.store.trim(),
+    checked: false,
+  };
+
+  saveShoppingList([item, ...shoppingList]);
+  setShoppingForm(emptyShoppingForm);
+}
+
+function addOfferToShopping(offer) {
+  const item = {
+    id: Date.now(),
+    name: offer.name || offer.product || offer.nazev || "Produkt",
+    quantity: 1,
+    packageSize: offer.package || offer.baleni || offer.gramaz || "",
+    price: Number(String(offer.price ?? offer.cena ?? 0).replace(",", ".")),
+    store: offer.store || offer.obchod || "",
+    checked: false,
+  };
+
+  saveShoppingList([item, ...shoppingList]);
+  setMessage("Výrobek byl přidán do nákupního seznamu.");
+  setActive("shopping");
+}
     function addOfferToShopping(offer) {
   const item = {
     id: Date.now(),
