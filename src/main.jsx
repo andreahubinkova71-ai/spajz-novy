@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import * as pdfjsLib from "pdfjs-dist";
@@ -231,7 +232,7 @@ function App() {
     );
   }
 
-  // Čtení textu z PDF.
+  // Čtení textu z PDF. Odděluje sousední sloupce letáku.
   async function readPdf(file) {
     const buffer = await file.arrayBuffer();
 
@@ -241,11 +242,7 @@ function App() {
 
     const allLines = [];
 
-    for (
-      let pageNumber = 1;
-      pageNumber <= pdf.numPages;
-      pageNumber++
-    ) {
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
       const rows = new Map();
@@ -269,14 +266,37 @@ function App() {
       );
 
       for (const [, parts] of sortedRows) {
-        const line = parts
-          .sort((a, b) => a.x - b.x)
-          .map((part) => part.text)
+        const sortedParts = parts.sort((a, b) => a.x - b.x);
+        let block = [];
+        let previousX = null;
+
+        for (const part of sortedParts) {
+          if (
+            previousX !== null &&
+            part.x - previousX > 55 &&
+            block.length
+          ) {
+            const text = block
+              .map((entry) => entry.text)
+              .join(" ")
+              .replace(/\s+/g, " ")
+              .trim();
+
+            if (text) allLines.push(text);
+            block = [];
+          }
+
+          block.push(part);
+          previousX = part.x;
+        }
+
+        const text = block
+          .map((entry) => entry.text)
           .join(" ")
           .replace(/\s+/g, " ")
           .trim();
 
-        if (line) allLines.push(line);
+        if (text) allLines.push(text);
       }
     }
 
@@ -343,52 +363,99 @@ function App() {
   // Rozpoznávání názvů, cen a balení.
   function parsePdfLines(lines, store) {
     const found = [];
+    const seen = new Set();
 
-    for (const line of lines) {
-      const matches = [
-        ...line.matchAll(/(\d{1,4}[,.]\d{2})\s*(?:Kč|kc)?/gi),
-      ];
-
-      if (!matches.length) continue;
-
-      const price = Number(
-        matches[matches.length - 1][1].replace(",", ".")
-      );
-
-      if (!Number.isFinite(price) || price <= 0 || price > 100000) {
-        continue;
-      }
-
-      let name = line
-        .replace(/(\d{1,4}[,.]\d{2})\s*(?:Kč|kc)?/gi, "")
-        .replace(/\s+/g, " ")
-        .trim();
-
-      if (name.length < 3) continue;
-
-      const packageMatch = name.match(
-        /\b\d+(?:[,.]\d+)?\s?(?:kg|g|ml|l|ks|kusů|kusy)\b/i
-      );
-
-      const packageSize = packageMatch ? packageMatch[0] : "";
-
-      name = name
+    function cleanText(value) {
+      return value
+        .replace(/https?:\/\/\S+/gi, " ")
+        .replace(/www\.\S+/gi, " ")
+        .replace(/\b(?:Kč|CZK)\b/gi, " ")
         .replace(
-          /\b\d+(?:[,.]\d+)?\s?(?:kg|g|ml|l|ks|kusů|kusy)\b/gi,
-          ""
+          /\b(?:sleva|ušetříte|akce týdne|super cena|platnost do)\b/gi,
+          " "
         )
         .replace(/\s+/g, " ")
+        .replace(/^[\s|:;,.–—-]+|[\s|:;,.–—-]+$/g, "")
+        .trim();
+    }
+
+    for (const rawLine of lines) {
+      const line = String(rawLine || "")
+        .replace(/\s+/g, " ")
         .trim();
 
+      if (!line || line.length > 180) continue;
+
+      const priceMatches = [
+        ...line.matchAll(/(?:^|\s)(\d{1,4}[,.]\d{2})(?=\s|$)/g),
+      ];
+
+      if (!priceMatches.length) continue;
+
+      const priceMatch = priceMatches[priceMatches.length - 1];
+      const price = Number(priceMatch[1].replace(",", "."));
+
       if (
-        name.length < 3 ||
-        /platnost|www\.|sleva|ušetříte|akce týdne/i.test(name)
+        !Number.isFinite(price) ||
+        price <= 0 ||
+        price > 100000
       ) {
         continue;
       }
 
+      let beforePrice = line.slice(0, priceMatch.index).trim();
+      let afterPrice = line
+        .slice(priceMatch.index + priceMatch[0].length)
+        .trim();
+
+      beforePrice = beforePrice.replace(/\b\d{1,3}\s?%/g, " ");
+
+      afterPrice = afterPrice.replace(
+        /\b(?:Kč\s?\/\s?(?:kg|l|100\s?g|100\s?ml)|od|jen)\b/gi,
+        " "
+      );
+
+      const packageMatch = line.match(
+        /\b\d+(?:[,.]\d+)?\s?(?:kg|g|ml|l|ks|kusů|kusy)\b/i
+      );
+
+      const packageSize = packageMatch
+        ? packageMatch[0].replace(/\s+/g, " ")
+        : "";
+
+      let name = cleanText(beforePrice);
+
+      if (name.length < 3) {
+        name = cleanText(afterPrice);
+      }
+
+      if (packageMatch) {
+        name = cleanText(name.replace(packageMatch[0], " "));
+      }
+
+      if (
+        name.length < 3 ||
+        name.length > 90 ||
+        !/[a-zá-ž]/i.test(name)
+      ) {
+        continue;
+      }
+
+      if (
+        /^(?:platnost|www|sleva|ušetříte|akce|nabídka|od|do)\b/i.test(name) ||
+        /\b(?:platnost|www\.|ušetříte|akce týdne|leták|strana)\b/i.test(name) ||
+        /^\d+[\s./-]*\d*$/.test(name)
+      ) {
+        continue;
+      }
+
+      const key = name.toLocaleLowerCase("cs") + "|" + price;
+
+      if (seen.has(key)) continue;
+      seen.add(key);
+
       found.push({
-        id: `${Date.now()}-${Math.random()}`,
+        id: `${Date.now()}-${found.length}`,
         store,
         name,
         price,
@@ -398,17 +465,10 @@ function App() {
       });
     }
 
-    return found.filter(
-      (item, index, array) =>
-        array.findIndex(
-          (other) =>
-            other.name === item.name &&
-            other.price === item.price
-        ) === index
-    );
+    return found;
   }
 
-  // Jediná funkce pro nahrávání PDF.
+  // Nahrávání PDF.
   async function handlePdfUpload(event) {
     const file = event.target.files?.[0];
     if (!file) return;
