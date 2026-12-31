@@ -580,13 +580,17 @@ function App() {
   }
 
   const filteredOffers =
-    selectedStore === "Všechny"
-      ? offers
-      : offers.filter(
-          (offer) =>
-            (offer.store || offer.obchod || "").toLowerCase() ===
-            selectedStore.toLowerCase()
-        );
+  selectedStore === "Všechny"
+    ? offers
+    : offers.filter((offer) => {
+        const storeName = String(
+          offer.store || offer.obchod || ""
+        )
+          .trim()
+          .toLowerCase();
+
+        return storeName === selectedStore.trim().toLowerCase();
+      });
 
   const total = shoppingList.reduce(
     (sum, item) =>
