@@ -57,6 +57,11 @@ function normalizeStore(value) {
 
 function App() {
   const [active, setActive] = useState("home");
+  const [adults, setAdults] = useState(1);
+const [children, setChildren] = useState(0);
+const [childPortion, setChildPortion] = useState(0.5);
+
+const totalPortions = adults + children * childPortion;
   const [offers, setOffers] = useState([]);
   const [selectedStore, setSelectedStore] = useState("Všechny");
   const [loading, setLoading] = useState(false);
