@@ -74,6 +74,32 @@ const mealTypes = [
 ];
 function App() {
   const [active, setActive] = useState("home");
+  const [mealPlan, setMealPlan] = useState(() => {
+  try {
+    return JSON.parse(
+      localStorage.getItem("spajz-meal-plan") || "{}"
+    );
+  } catch {
+    return {};
+  }
+});
+
+useEffect(() => {
+  localStorage.setItem(
+    "spajz-meal-plan",
+    JSON.stringify(mealPlan)
+  );
+}, [mealPlan]);
+
+function updateMeal(day, meal, value) {
+  setMealPlan((previous) => ({
+    ...previous,
+    [day]: {
+      ...(previous[day] || {}),
+      [meal]: value,
+    },
+  }));
+}
 const [adults, setAdults] = useState(() =>
   Number(localStorage.getItem("spajz-adults") ?? 1)
 );
