@@ -921,7 +921,9 @@ function App() {
                 </button>
               ))}
             </div>
-
+<p>
+  Vybraný obchod: {selectedStore} | Zobrazeno nabídek: {filteredOffers.length}
+</p>
             <p style={{ color: "#8299ab", fontSize: 12 }}>
               Poslední aktualizace: {formatDate(updatedAt)}
             </p>
