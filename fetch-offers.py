@@ -21,7 +21,7 @@ BASE = "https://www.topletaky.cz"
 DATA_FILE = Path("data/offers.json")
 HEADERS = {"User-Agent": "Mozilla/5.0 SpajzOfferReader/1.0"}
 
-PRICE_RE = re.compile(r"(\d[\d\s]*[,.]\d{2})\s*Kč", re.I)
+PRICE_RE = re.compile(r"(?<!\d)(\d{1,4}(?:\s\d{3})*(?:[,.]\d{2}))\s*Kč", re.I)
 PACKAGE_RE = re.compile(
     r"\b\d+(?:[,.]\d+)?\s?(?:kg|g|ml|l|ks|kusů|kusy)\b",
     re.I
