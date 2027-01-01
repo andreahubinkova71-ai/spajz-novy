@@ -1014,7 +1014,9 @@ function App() {
     fontSize: 23,
     color: "#238344",
   }}>
-    {offer.price ?? offer.cena ?? "Cena neuvedena"} Kč
+    {offer.price != null || offer.cena != null
+  ? Number(String(offer.price ?? offer.cena).replace(",", ".")).toFixed(2).replace(".", ",")
+  : "Cena neuvedena"} Kč
   </strong>
 
   {(offer.original_price ?? offer.puvodni_cena) != null && (
@@ -1023,7 +1025,7 @@ function App() {
       textDecoration: "line-through",
       fontSize: 14,
     }}>
-      {offer.original_price ?? offer.puvodni_cena} Kč
+      {Number(String(offer.original_price ?? offer.puvodni_cena).replace(",", ".")).toFixed(2).replace(".", ",")} Kč
     </span>
   )}
 </div>
