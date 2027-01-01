@@ -62,10 +62,11 @@ async def main():
             for term in SEARCH_TERMS:
                 results = await client.products.search(term, limit=3)
 
-                if results and results.results:
-                                        if term == SEARCH_TERMS[0]:
+                                if results and results.results:
+                    if term == SEARCH_TERMS[0]:
                         print("Cena produktu:", repr(results.results[0].price))
                         print("Typ ceny:", type(results.results[0].price).__name__)
+
                     for product in results.results:
                         offer = product_to_offer(product)
 
