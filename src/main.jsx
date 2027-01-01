@@ -54,7 +54,24 @@ function readLocalArray(key) {
 function normalizeStore(value) {
   return String(value || "").trim().toLocaleLowerCase("cs");
 }
+const weekDays = [
+  "Pondělí",
+  "Úterý",
+  "Středa",
+  "Čtvrtek",
+  "Pátek",
+  "Sobota",
+  "Neděle",
+];
 
+const mealTypes = [
+  "Snídaně",
+  "Dopolední svačina",
+  "Oběd",
+  "Odpolední svačina",
+  "Studená večeře",
+  "Teplá večeře",
+];
 function App() {
   const [active, setActive] = useState("home");
 const [adults, setAdults] = useState(() =>
