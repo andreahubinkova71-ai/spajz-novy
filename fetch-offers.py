@@ -86,7 +86,7 @@ def extract_offers(url, store, store_type, prefix):
         except ValueError:
             continue
 
-        if price <= 0 or price > 100000:
+        if price <= 0 or price > 5000:
             continue
 
         package_match = PACKAGE_RE.search(name)
