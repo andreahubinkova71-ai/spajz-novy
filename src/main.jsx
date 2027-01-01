@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import * as pdfjsLib from "pdfjs-dist";
@@ -50,6 +49,10 @@ function readLocalArray(key) {
   } catch {
     return [];
   }
+}
+
+function normalizeStore(value) {
+  return String(value || "").trim().toLocaleLowerCase("cs");
 }
 
 function App() {
@@ -232,7 +235,6 @@ function App() {
     );
   }
 
-  // Čtení textu z PDF. Odděluje sousední sloupce letáku.
   async function readPdf(file) {
     const buffer = await file.arrayBuffer();
 
@@ -303,7 +305,6 @@ function App() {
     return allLines;
   }
 
-  // OCR pro naskenované PDF.
   async function readPdfWithOcr(file) {
     const buffer = await file.arrayBuffer();
 
@@ -360,7 +361,6 @@ function App() {
     return allLines;
   }
 
-  // Rozpoznávání názvů, cen a balení.
   function parsePdfLines(lines, store) {
     const found = [];
     const seen = new Set();
@@ -468,7 +468,6 @@ function App() {
     return found;
   }
 
-  // Nahrávání PDF.
   async function handlePdfUpload(event) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -579,18 +578,17 @@ function App() {
     setSelectedStore("Všechny");
   }
 
+  // Jediné místo, kde se filtrují nabídky podle obchodu.
   const filteredOffers =
-  selectedStore === "Všechny"
-    ? offers
-    {filteredOffers.map((offer, index) => (
-        const storeName = String(
-          offer.store || offer.obchod || ""
-        )
-          .trim()
-          .toLowerCase();
+    selectedStore === "Všechny"
+      ? offers
+      : offers.filter((offer) => {
+          const storeName = normalizeStore(
+            offer.store || offer.obchod
+          );
 
-        return storeName === selectedStore.trim().toLowerCase();
-      });
+          return storeName === normalizeStore(selectedStore);
+        });
 
   const total = shoppingList.reduce(
     (sum, item) =>
@@ -921,9 +919,12 @@ function App() {
                 </button>
               ))}
             </div>
-<p>
-  Vybraný obchod: {selectedStore} | Zobrazeno nabídek: {filteredOffers.length}
-</p>
+
+            <p>
+              Vybraný obchod: {selectedStore} | Zobrazeno nabídek:{" "}
+              {filteredOffers.length}
+            </p>
+
             <p style={{ color: "#8299ab", fontSize: 12 }}>
               Poslední aktualizace: {formatDate(updatedAt)}
             </p>
@@ -949,17 +950,11 @@ function App() {
             )}
 
             <div style={{ display: "grid", gap: 12 }}>
-              {offers
-  .filter((offer) => {
-    const storeName = String(offer.store || offer.obchod || "")
-      .trim()
-      .toLowerCase();
-
-    return selectedStore === "Všechny" ||
-      storeName === selectedStore.trim().toLowerCase();
-  })
-  .map((offer, index) => (
-                <article key={offer.id || index} style={cardStyle}>
+              {filteredOffers.map((offer, index) => (
+                <article
+                  key={`${normalizeStore(offer.store || offer.obchod)}-${offer.id || offer.name || offer.product || offer.nazev || "nabidka"}-${index}`}
+                  style={cardStyle}
+                >
                   <small
                     style={{ color: "#5595c8", fontWeight: "bold" }}
                   >
