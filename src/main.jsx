@@ -582,7 +582,7 @@ function App() {
   const filteredOffers =
   selectedStore === "Všechny"
     ? offers
-    : offers.filter((offer) => {
+    {filteredOffers.map((offer, index) => (
         const storeName = String(
           offer.store || offer.obchod || ""
         )
