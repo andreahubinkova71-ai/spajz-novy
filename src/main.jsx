@@ -988,37 +988,59 @@ function App() {
                       "Produkt"}
                   </h2>
 
-                  <p
-                    style={{
-                      fontSize: 20,
-                      fontWeight: "bold",
-                      color: "#34536d",
-                    }}
-                  >
-                    {offer.price ?? offer.cena ?? "Cena neuvedena"} Kč
-                  </p>
+                  <div
+  style={{
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    flexWrap: "wrap",
+    margin: "12px 0",
+  }}
+>
+  {(offer.original_price ?? offer.puvodni_cena) != null && (
+    <span style={{
+      background: "#e5f5e9",
+      color: "#238344",
+      padding: "4px 8px",
+      borderRadius: 6,
+      fontSize: 12,
+      fontWeight: "bold",
+    }}>
+      SLEVA
+    </span>
+  )}
 
-                  {(offer.original_price ?? offer.puvodni_cena) !=
-                    null && (
-                    <p style={mutedText}>
-                      Původně{" "}
-                      {offer.original_price ?? offer.puvodni_cena} Kč
-                    </p>
-                  )}
+  <strong style={{
+    fontSize: 23,
+    color: "#238344",
+  }}>
+    {offer.price ?? offer.cena ?? "Cena neuvedena"} Kč
+  </strong>
 
-                  {(offer.package || offer.baleni || offer.gramaz) && (
-                    <p>
-                      Balení:{" "}
-                      {offer.package || offer.baleni || offer.gramaz}
-                    </p>
-                  )}
+  {(offer.original_price ?? offer.puvodni_cena) != null && (
+    <span style={{
+      color: "#888",
+      textDecoration: "line-through",
+      fontSize: 14,
+    }}>
+      {offer.original_price ?? offer.puvodni_cena} Kč
+    </span>
+  )}
+</div>
 
-                  {(offer.valid_until || offer.platnost_do) && (
-                    <p>
-                      Platnost do:{" "}
-                      {offer.valid_until || offer.platnost_do}
-                    </p>
-                  )}
+{(offer.package || offer.baleni || offer.gramaz) && (
+  <p>
+    Balení: {offer.package || offer.baleni || offer.gramaz}
+  </p>
+)}
+
+{(offer.valid_until || offer.platnost_do) && (
+  <p style={mutedText}>
+    Platnost do: {new Date(
+      offer.valid_until || offer.platnost_do
+    ).toLocaleDateString("cs-CZ")}
+  </p>
+)}
 
                   {offer.id && (
                     <button
