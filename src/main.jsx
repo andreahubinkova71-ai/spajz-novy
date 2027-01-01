@@ -137,6 +137,9 @@ const totalPortions = adults + children * childPortion;
   const [shoppingList, setShoppingList] = useState(() =>
     readLocalArray("spajz-shopping-list")
   );
+  const [shoppingStore, setShoppingStore] = useState(
+  () => localStorage.getItem("spajz-shopping-store") || "Tesco"
+);
   const [shoppingForm, setShoppingForm] = useState(emptyShoppingForm);
 
   const [pdfStore, setPdfStore] = useState("Tesco");
@@ -1229,13 +1232,34 @@ const totalPortions = adults + children * childPortion;
               </p>
             )}
 
+<label style={{ fontWeight: "bold", display: "block", marginBottom: 8 }}>
+  🛒 Nakoupit v jednom obchodě
+</label>
+
+<select
+  value={shoppingStore}
+  onChange={(e) => {
+    setShoppingStore(e.target.value);
+    localStorage.setItem("spajz-shopping-store", e.target.value);
+  }}
+  style={fieldStyle}
+>
+  {stores
+    .filter((store) => store !== "Všechny")
+    .map((store) => (
+      <option key={store} value={store}>
+        {store}
+      </option>
+    ))}
+</select>
+
 <button
   type="button"
   onClick={addSelectedRecipesToShopping}
   style={primaryButton}
 >
   🧾 Vytvořit seznam z jídelníčku
-</button>           
+</button>        
             <form onSubmit={addShoppingItem} style={formStyle}>
               <h2 style={formTitle}>Přidat do nákupu</h2>
 
