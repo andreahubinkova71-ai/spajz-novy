@@ -1,0 +1,29 @@
+
+name: Kontrola Rohlíku
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Stáhnout Spajz
+        uses: actions/checkout@v4
+
+      - name: Nastavit Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Nainstalovat knihovnu Rohlíku
+        run: pip install rohlik-api
+
+      - name: Ověřit Rohlík
+        env:
+          ROHLIK_SESSION: ${{ secrets.ROHLIK_SESSION }}
+        run: python rohlik-check.py
