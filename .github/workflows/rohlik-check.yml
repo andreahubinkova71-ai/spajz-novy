@@ -21,7 +21,7 @@ jobs:
           python-version: "3.13"
 
       - name: Nainstalovat knihovnu Rohlíku
-        run: pip install rohlik-api
+        run: pip install rohlik-api==0.9.0
 
       - name: Ověřit Rohlík
         env:
