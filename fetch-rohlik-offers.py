@@ -119,6 +119,53 @@ async def main():
         print(f"Načítání Rohlíku selhalo: {type(error).__name__}")
         sys.exit(1)
 
+    # Skutečné akční nabídky Rohlíku
+    print("=== NAČÍTÁNÍ SKUTEČNÝCH SLEV ===")
+
+    try:
+        for page in range(5):
+            sales = await client.products.get_week_sales(
+                page=page,
+                size=60,
+            )
+
+            if not sales:
+                break
+
+            for product in sales:
+                if (
+                    not product.id
+                    or not product.on_sale
+                    or not product.price
+                    or not product.original_price
+                    or product.original_price <= product.price
+                ):
+                    continue
+
+                offer = {
+                    "id": f"rohlik-{product.id}",
+                    "store": "Rohlík.cz",
+                    "store_type": "Online",
+                    "name": str(product.name or "").strip(),
+                    "brand": product.brand,
+                    "price": product.price,
+                    "original_price": product.original_price,
+                    "package": str(product.amount or ""),
+                    "valid_until": product.sale_valid_till or "",
+                    "source": "Rohlík.cz – Akce týdne",
+                    "source_url": "https://www.rohlik.cz/",
+                }
+
+                if offer["name"]:
+                    offers_by_id[offer["id"]] = offer
+
+            print(f"Akční nabídky – stránka {page + 1}: {len(sales)} produktů")
+
+            if len(sales) < 60:
+                break
+
+    except Exception as error:
+        print(f"Načítání akčních nabídek selhalo: {type(error).__name__}")  
     offers = list(offers_by_id.values())
 
     if len(offers) < 5:
