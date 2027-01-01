@@ -1273,10 +1273,88 @@ const totalPortions = adults + children * childPortion;
             </div>
           </>
         )}
+{active === "plan" && (
+  <section style={{
+    background: "#ffffff",
+    padding: 18,
+    borderRadius: 16,
+    marginTop: 16,
+  }}>
+    <h2>Pro koho vaříme?</h2>
 
+    <div style={{ marginBottom: 22 }}>
+      <strong>Počet dospělých</strong>
+
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 18,
+        marginTop: 10,
+      }}>
+        <button
+          onClick={() => setAdults(Math.max(0, adults - 1))}
+          style={primaryButton}
+        >−</button>
+
+        <strong style={{ fontSize: 22 }}>{adults}</strong>
+
+        <button
+          onClick={() => setAdults(adults + 1)}
+          style={primaryButton}
+        >+</button>
+      </div>
+    </div>
+
+    <div style={{ marginBottom: 22 }}>
+      <strong>Počet dětí</strong>
+
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 18,
+        marginTop: 10,
+      }}>
+        <button
+          onClick={() => setChildren(Math.max(0, children - 1))}
+          style={primaryButton}
+        >−</button>
+
+        <strong style={{ fontSize: 22 }}>{children}</strong>
+
+        <button
+          onClick={() => setChildren(children + 1)}
+          style={primaryButton}
+        >+</button>
+      </div>
+    </div>
+
+    <div style={{ marginBottom: 18 }}>
+      <strong>Velikost dětské porce</strong>
+
+      <select
+        value={childPortion}
+        onChange={(e) => setChildPortion(Number(e.target.value))}
+        style={fieldStyle}
+      >
+        <option value="0.5">½ dospělé porce</option>
+        <option value="0.75">¾ dospělé porce</option>
+        <option value="1">Celá dospělá porce</option>
+      </select>
+    </div>
+
+    <div style={{
+      background: "#eaf5f2",
+      padding: 14,
+      borderRadius: 12,
+    }}>
+      **Celkem porcí: {totalPortions.toLocaleString("cs-CZ")}**
+    </div>
+  </section>
+)}
         {active !== "home" &&
           active !== "offers" &&
-          active !== "shopping" && (
+          active !== "shopping" &&
+active !== "plan" && (
             <section className="placeholder">
               <div className="placeholder-icon">
                 {sections.find((item) => item.id === active)?.icon}
