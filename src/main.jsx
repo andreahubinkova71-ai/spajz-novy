@@ -1497,6 +1497,8 @@ const totalPortions = adults + children * childPortion;
     </div>
   );
 })}
+      </div>
+    ))}
   </section>
 )}
         {active !== "home" &&
