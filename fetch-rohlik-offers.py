@@ -20,7 +20,16 @@ SEARCH_TERMS = [
 
 def product_to_offer(product):
     try:
-        price = float(product.price)
+        price_text = str(product.price)
+        price_text = (
+            price_text
+            .replace("Kč", "")
+            .replace("\xa0", "")
+            .replace(" ", "")
+            .replace(",", ".")
+            .strip()
+        )
+        price = float(price_text)
     except (TypeError, ValueError):
         return None
 
