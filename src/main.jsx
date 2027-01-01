@@ -7,7 +7,10 @@ import { recipes as recipesPart1 } from "./recipes-1";
 import { recipes as recipesPart2 } from "./recipes-2";
 import "./style.css";
 
-const allRecipes = [...recipesPart1, ...recipesPart2];
+const allRecipes = [...recipesPart1, ...recipesPart2].map((recipe, index) => ({
+  ...recipe,
+  id: index + 1,
+}));
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
