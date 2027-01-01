@@ -55,6 +55,7 @@ async def main():
     )
 
     offers_by_id = {}
+    print("=== DIAGNOSTIKA CENY ===")
 
     try:
         async with client:
@@ -62,6 +63,9 @@ async def main():
                 results = await client.products.search(term, limit=3)
 
                 if results and results.results:
+                                        if term == SEARCH_TERMS[0]:
+                        print("Cena produktu:", repr(results.results[0].price))
+                        print("Typ ceny:", type(results.results[0].price).__name__)
                     for product in results.results:
                         offer = product_to_offer(product)
 
