@@ -15,7 +15,7 @@ const sections = [
   { id: "pantry", icon: "🥫", label: "Zásoby" },
 ];
 
-const stores = ["Všechny", "Tesco", "Albert", "Lidl", "Kaufland", "Billa"];
+const stores = ["Všechny", "Tesco", "Albert", "Lidl", "Kaufland", "Billa", "Rohlík.cz"];
 
 const titles = {
   home: "Vítej ve své kuchyni!",
