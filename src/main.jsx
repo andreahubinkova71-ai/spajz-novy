@@ -1398,13 +1398,49 @@ const totalPortions = adults + children * childPortion;
       </select>
     </div>
 
-    <div style={{
+        <div style={{
       background: "#eaf5f2",
       padding: 14,
       borderRadius: 12,
     }}>
-      **Celkem porcí: {totalPortions.toLocaleString("cs-CZ")}**
+      <strong>
+        Celkem porcí: {totalPortions.toLocaleString("cs-CZ")}
+      </strong>
     </div>
+
+    <h2 style={{ marginTop: 28 }}>Týdenní jídelníček</h2>
+
+    {weekDays.map((day) => (
+      <div
+        key={day}
+        style={{
+          background: "#f5f8fa",
+          padding: 14,
+          borderRadius: 12,
+          marginBottom: 16,
+        }}
+      >
+        <h3 style={{ color: "#34536d" }}>{day}</h3>
+
+        {mealTypes.map((meal) => (
+          <div key={meal} style={{ marginBottom: 12 }}>
+            <label style={{ fontWeight: "bold" }}>
+              {meal}
+            </label>
+
+            <input
+              type="text"
+              value={mealPlan[day]?.[meal] || ""}
+              onChange={(e) =>
+                updateMeal(day, meal, e.target.value)
+              }
+              placeholder={`Co bude ${meal.toLowerCase()}?`}
+              style={fieldStyle}
+            />
+          </div>
+        ))}
+      </div>
+    ))}
   </section>
 )}
         {active !== "home" &&
