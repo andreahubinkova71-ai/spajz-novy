@@ -157,6 +157,15 @@ def main():
             "label": "Kaufland",
             "prefix": "kaufland",
             "exclude": ["spotrebni"]
+                },
+        {
+            "store": "Billa",
+            "store_type": "Hlavní leták",
+            "index": BASE + "/billa-letak/",
+            "path": "/billa-letak/od-",
+            "word": "soboty",
+            "label": "Billa",
+            "prefix": "billa"
         }
     ]
 
