@@ -4,7 +4,7 @@ import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { createWorker } from "tesseract.js";
 import { recipes as recipesPart1 } from "./recipes-1";
-import { recipes as recipesPart2 } from "./recipes-2";
+import { recipesPart2 } from "./recipes-2";
 import "./style.css";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
