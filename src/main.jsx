@@ -1503,20 +1503,29 @@ const totalPortions = adults + children * childPortion;
                         {item.name}
                       </h3>
 
-                      <p style={mutedText}>
-                        {item.quantity} ×{" "}
-                        {item.packageSize || "balení"}
-                      </p>
+                      {item.available === false ? (
+  <p style={{ color: "#c0392b", fontWeight: "bold" }}>
+    ❌ Nenalezeno v obchodě {shoppingStore}
+    <br />
+    Potřeba: {item.packageSize}
+  </p>
+) : (
+  <>
+    <p style={mutedText}>
+      {item.quantity} × {item.packageSize || "balení"}
+    </p>
 
-                      {item.store && (
-                        <p style={mutedText}>
-                          Obchod: {item.store}
-                        </p>
-                      )}
+    {item.store && (
+      <p style={mutedText}>
+        Obchod: {item.store}
+      </p>
+    )}
 
-                      <strong style={{ color: "#34536d" }}>
-                        {(item.quantity * item.price).toFixed(2)} Kč
-                      </strong>
+    <strong style={{ color: "#34536d" }}>
+      {(item.quantity * item.price).toFixed(2)} Kč
+    </strong>
+  </>
+)}
                     </div>
 
                     <button
