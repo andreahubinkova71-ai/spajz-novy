@@ -58,7 +58,7 @@ async def main():
     print("=== DIAGNOSTIKA CENY ===")
 
     try:
-                async with client:
+        async with client:
             for term in SEARCH_TERMS:
                 results = await client.products.search(term, limit=3)
 
