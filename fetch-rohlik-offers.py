@@ -58,11 +58,11 @@ async def main():
     print("=== DIAGNOSTIKA CENY ===")
 
     try:
-        async with client:
+                async with client:
             for term in SEARCH_TERMS:
                 results = await client.products.search(term, limit=3)
 
-                                if results and results.results:
+                if results and results.results:
                     if term == SEARCH_TERMS[0]:
                         print("Cena produktu:", repr(results.results[0].price))
                         print("Typ ceny:", type(results.results[0].price).__name__)
@@ -72,10 +72,10 @@ async def main():
 
                         if offer and offer["name"]:
                             offers_by_id[offer["id"]] = offer
+
                 count = len(results.results) if results and results.results else 0
                 print(f"Vyhledáno: {term} – nalezeno {count} produktů")
-                await asyncio.sleep(1)   
-
+                await asyncio.sleep(1)
     except Exception as error:
         print(f"Načítání Rohlíku selhalo: {type(error).__name__}")
         sys.exit(1)
