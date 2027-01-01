@@ -270,6 +270,70 @@ const totalPortions = adults + children * childPortion;
       JSON.stringify(updated)
     );
   }
+  function addSelectedRecipesToShopping() {
+  const totals = new Map();
+
+  Object.values(mealPlan).forEach((day) => {
+    Object.values(day || {}).forEach((recipeName) => {
+      if (!recipeName) return;
+
+      const recipe = allRecipes.find(
+        (item) => item.name === recipeName
+      );
+      if (!recipe) return;
+
+      const multiplier =
+        totalPortions / (Number(recipe.servings) || 1);
+
+      (recipe.ingredients || []).forEach((ingredient) => {
+        const name = String(ingredient.name || "").trim();
+        const unit = String(ingredient.unit || "").trim();
+        const amount = Number(ingredient.amount) || 0;
+
+        if (!name || amount <= 0) return;
+
+        const key =
+          name.toLocaleLowerCase("cs") + "|" +
+          unit.toLocaleLowerCase("cs");
+
+        const current = totals.get(key) || {
+          name,
+          unit,
+          amount: 0,
+        };
+
+        current.amount += amount * multiplier;
+        totals.set(key, current);
+      });
+    });
+  });
+
+  if (totals.size === 0) {
+    setMessage("Nejdřív vyber alespoň jeden recept v jídelníčku.");
+    return;
+  }
+
+  const generatedItems = [...totals.values()].map((item, index) => ({
+    id: Date.now() + index,
+    name: item.name,
+    quantity: 1,
+    packageSize: `${Number(item.amount.toFixed(2))} ${item.unit} celkem`,
+    price: 0,
+    store: "",
+    checked: false,
+    source: "meal-plan",
+  }));
+
+  const manualItems = shoppingList.filter(
+    (item) => item.source !== "meal-plan"
+  );
+
+  saveShoppingList([...manualItems, ...generatedItems]);
+
+  setMessage(
+    `Přidáno ${generatedItems.length} surovin z jídelníčku.`
+  );
+}
 
   function addShoppingItem(event) {
     event.preventDefault();
@@ -1165,6 +1229,13 @@ const totalPortions = adults + children * childPortion;
               </p>
             )}
 
+<button
+  type="button"
+  onClick={addSelectedRecipesToShopping}
+  style={primaryButton}
+>
+  🧾 Vytvořit seznam z jídelníčku
+</button>           
             <form onSubmit={addShoppingItem} style={formStyle}>
               <h2 style={formTitle}>Přidat do nákupu</h2>
 
