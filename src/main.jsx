@@ -1426,25 +1426,77 @@ const totalPortions = adults + children * childPortion;
       >
         <h3 style={{ color: "#34536d" }}>{day}</h3>
 
-        {mealTypes.map((meal) => (
-          <div key={meal} style={{ marginBottom: 12 }}>
-            <label style={{ fontWeight: "bold" }}>
-              {meal}
-            </label>
+        {mealTypes.map((meal) => {
+  const matchingRecipes = allRecipes.filter(
+    (recipe) => recipe.category === meal
+  );
 
-            <input
-              type="text"
-              value={mealPlan[day]?.[meal] || ""}
-              onChange={(e) =>
-                updateMeal(day, meal, e.target.value)
-              }
-              placeholder={`Co bude ${meal.toLowerCase()}?`}
-              style={fieldStyle}
-            />
-          </div>
+  const selectedRecipe = matchingRecipes.find(
+    (recipe) => recipe.name === mealPlan[day]?.[meal]
+  );
+
+  return (
+    <div key={meal} style={{ marginBottom: 12 }}>
+      <label style={{ fontWeight: "bold" }}>
+        {meal}
+      </label>
+
+      <select
+        value={mealPlan[day]?.[meal] || ""}
+        onChange={(e) =>
+          updateMeal(day, meal, e.target.value)
+        }
+        style={fieldStyle}
+      >
+        <option value="">
+          Vyber recept ({matchingRecipes.length})
+        </option>
+
+        {matchingRecipes.map((recipe) => (
+          <option key={recipe.id} value={recipe.name}>
+            {recipe.name} · {recipe.time} min
+          </option>
         ))}
-      </div>
-    ))}
+      </select>
+
+      {selectedRecipe && (
+        <div style={{
+          marginTop: 10,
+          padding: 12,
+          borderRadius: 12,
+          background: "#ffffff",
+          border: "1px solid #dce6ee",
+        }}>
+          <strong>{selectedRecipe.name}</strong>
+
+          <p>
+            Čas přípravy: {selectedRecipe.time} minut
+          </p>
+
+          <strong>Suroviny na 1 porci:</strong>
+          <ul>
+            {selectedRecipe.ingredients.map((ingredient, index) => (
+              <li key={index}>
+                {ingredient.name} – {ingredient.amount} {ingredient.unit}
+              </li>
+            ))}
+          </ul>
+
+          <strong>Postup:</strong>
+          <ol>
+            {selectedRecipe.steps.map((step, index) => (
+              <li key={index}>{step}</li>
+            ))}
+          </ol>
+
+          <p>
+            Počet porcí pro domácnost: {totalPortions}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+})}
   </section>
 )}
         {active !== "home" &&
