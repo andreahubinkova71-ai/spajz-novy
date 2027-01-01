@@ -68,7 +68,8 @@ async def main():
                         if offer and offer["name"]:
                             offers_by_id[offer["id"]] = offer
 
-                print(f"Vyhledáno: {term}")
+                count = len(results.results) if results and results.results else 0
+print(f"Vyhledáno: {term} – nalezeno {count} produktů")
                 await asyncio.sleep(1)
 
     except Exception as error:
