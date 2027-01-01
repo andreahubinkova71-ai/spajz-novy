@@ -949,7 +949,16 @@ function App() {
             )}
 
             <div style={{ display: "grid", gap: 12 }}>
-              {filteredOffers.map((offer, index) => (
+              {offers
+  .filter((offer) => {
+    const storeName = String(offer.store || offer.obchod || "")
+      .trim()
+      .toLowerCase();
+
+    return selectedStore === "Všechny" ||
+      storeName === selectedStore.trim().toLowerCase();
+  })
+  .map((offer, index) => (
                 <article key={offer.id || index} style={cardStyle}>
                   <small
                     style={{ color: "#5595c8", fontWeight: "bold" }}
