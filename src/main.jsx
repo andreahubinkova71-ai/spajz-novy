@@ -582,11 +582,15 @@ function App() {
   const filteredOffers =
   selectedStore === "Všechny"
     ? offers
-    {filteredOffers.map((offer, index) => (
-  <article
-    key={`${offer.store || offer.obchod || "bez-obchodu"}-${offer.id || offer.name || offer.product || offer.nazev || "nabidka"}-${index}`}
-    style={cardStyle}
-  >
+    : offers.filter((offer) => {
+        const storeName = String(
+          offer.store || offer.obchod || ""
+        )
+          .trim()
+          .toLowerCase();
+
+        return storeName === selectedStore.trim().toLowerCase();
+      });
 
   const total = shoppingList.reduce(
     (sum, item) =>
