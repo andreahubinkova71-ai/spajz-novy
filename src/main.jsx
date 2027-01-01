@@ -276,6 +276,36 @@ const totalPortions = adults + children * childPortion;
   function addSelectedRecipesToShopping() {
   const totals = new Map();
 
+  const normalize = (value) =>
+    String(value || "")
+      .toLocaleLowerCase("cs")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+
+  function parsePackage(value) {
+    const match = String(value || "").match(
+      /(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|ks|kusů|kus)?/i
+    );
+
+    if (!match) return null;
+
+    let amount = Number(match[1].replace(",", "."));
+    let unit = (match[2] || "").toLowerCase();
+
+    if (unit === "kg") {
+      amount *= 1000;
+      unit = "g";
+    }
+    if (unit === "l") {
+      amount *= 1000;
+      unit = "ml";
+    }
+    if (unit === "kus" || unit === "kusů") unit = "ks";
+
+    return { amount, unit };
+  }
+
   Object.values(mealPlan).forEach((day) => {
     Object.values(day || {}).forEach((recipeName) => {
       if (!recipeName) return;
@@ -295,9 +325,7 @@ const totalPortions = adults + children * childPortion;
 
         if (!name || amount <= 0) return;
 
-        const key =
-          name.toLocaleLowerCase("cs") + "|" +
-          unit.toLocaleLowerCase("cs");
+        const key = normalize(name) + "|" + normalize(unit);
 
         const current = totals.get(key) || {
           name,
@@ -316,16 +344,87 @@ const totalPortions = adults + children * childPortion;
     return;
   }
 
-  const generatedItems = [...totals.values()].map((item, index) => ({
-    id: Date.now() + index,
-    name: item.name,
-    quantity: 1,
-    packageSize: `${Number(item.amount.toFixed(2))} ${item.unit} celkem`,
-    price: 0,
-    store: "",
-    checked: false,
-    source: "meal-plan",
-  }));
+  const storeOffers = offers.filter(
+    (offer) => normalize(offer.store || offer.obchod) === normalize(shoppingStore)
+  );
+
+  const generatedItems = [...totals.values()].map((item, index) => {
+    const words = normalize(item.name)
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const matches = storeOffers.filter((offer) => {
+      const productName = normalize(
+        offer.name || offer.product || offer.nazev
+      );
+
+      return words.every((word) => productName.includes(word));
+    });
+
+    const suitableOffers = matches
+      .map((offer) => {
+        const pack = parsePackage(
+          offer.package || offer.baleni || offer.gramaz
+        );
+
+        if (!pack || !pack.amount) return null;
+
+        let requiredUnit = normalize(item.unit);
+        if (requiredUnit === "kg") requiredUnit = "g";
+        if (requiredUnit === "l") requiredUnit = "ml";
+        if (["kus", "kusů"].includes(requiredUnit)) requiredUnit = "ks";
+
+        let requiredAmount = item.amount;
+
+        if (normalize(item.unit) === "kg") requiredAmount *= 1000;
+        if (normalize(item.unit) === "l") requiredAmount *= 1000;
+
+        if (pack.unit !== requiredUnit) return null;
+
+        const price = Number(
+          String(offer.price ?? offer.cena ?? 0).replace(",", ".")
+        );
+
+        if (!price) return null;
+
+        return {
+          offer,
+          pack,
+          price,
+          quantity: Math.ceil(requiredAmount / pack.amount),
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.price / a.pack.amount - b.price / b.pack.amount);
+
+    const best = suitableOffers[0];
+
+    if (!best) {
+      return {
+        id: Date.now() + index,
+        name: item.name,
+        quantity: 0,
+        packageSize: `${Number(item.amount.toFixed(2))} ${item.unit} potřeba`,
+        price: 0,
+        store: shoppingStore,
+        checked: false,
+        source: "meal-plan",
+        available: false,
+      };
+    }
+
+    return {
+      id: Date.now() + index,
+      name: item.name,
+      quantity: best.quantity,
+      packageSize: best.offer.package || best.offer.baleni || best.offer.gramaz,
+      price: best.price,
+      store: shoppingStore,
+      checked: false,
+      source: "meal-plan",
+      available: true,
+    };
+  });
 
   const manualItems = shoppingList.filter(
     (item) => item.source !== "meal-plan"
@@ -333,11 +432,12 @@ const totalPortions = adults + children * childPortion;
 
   saveShoppingList([...manualItems, ...generatedItems]);
 
+  const missing = generatedItems.filter((item) => !item.available).length;
+
   setMessage(
-    `Přidáno ${generatedItems.length} surovin z jídelníčku.`
+    `Přidáno ${generatedItems.length} surovin. Nenalezeno v ${shoppingStore}: ${missing}.`
   );
 }
-
   function addShoppingItem(event) {
     event.preventDefault();
 
