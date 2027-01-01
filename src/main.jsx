@@ -57,9 +57,17 @@ function normalizeStore(value) {
 
 function App() {
   const [active, setActive] = useState("home");
-  const [adults, setAdults] = useState(1);
-const [children, setChildren] = useState(0);
-const [childPortion, setChildPortion] = useState(0.5);
+const [adults, setAdults] = useState(() =>
+  Number(localStorage.getItem("spajz-adults") ?? 1)
+);
+
+const [children, setChildren] = useState(() =>
+  Number(localStorage.getItem("spajz-children") ?? 0)
+);
+
+const [childPortion, setChildPortion] = useState(() =>
+  Number(localStorage.getItem("spajz-child-portion") ?? 0.5)
+);
 
 const totalPortions = adults + children * childPortion;
   useEffect(() => {
