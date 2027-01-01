@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T19:46:31.178446+00:00",
+  "updated_at": "2027-01-01T19:53:17.672058+00:00",
   "source": "Rohlík.cz",
   "offers": [
     {
@@ -133,19 +133,6 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-726539",
-      "store": "Rohlík.cz",
-      "store_type": "Online",
-      "name": "Madeta Jihočeské máslo 82 %",
-      "brand": "Madeta",
-      "price": 54.9,
-      "original_price": null,
-      "package": "250 g",
-      "valid_until": "",
-      "source": "Rohlík.cz",
-      "source_url": "https://www.rohlik.cz/"
-    },
-    {
       "id": "rohlik-1309073",
       "store": "Rohlík.cz",
       "store_type": "Online",
@@ -154,6 +141,19 @@
       "price": 55.5,
       "original_price": null,
       "package": "150 g",
+      "valid_until": "",
+      "source": "Rohlík.cz",
+      "source_url": "https://www.rohlik.cz/"
+    },
+    {
+      "id": "rohlik-726539",
+      "store": "Rohlík.cz",
+      "store_type": "Online",
+      "name": "Madeta Jihočeské máslo 82 %",
+      "brand": "Madeta",
+      "price": 54.9,
+      "original_price": null,
+      "package": "250 g",
       "valid_until": "",
       "source": "Rohlík.cz",
       "source_url": "https://www.rohlik.cz/"
@@ -172,19 +172,6 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1354475",
-      "store": "Rohlík.cz",
-      "store_type": "Online",
-      "name": "Dr. Halíř Máslo",
-      "brand": "Dr.HalÍř",
-      "price": 30.5,
-      "original_price": null,
-      "package": "125 g",
-      "valid_until": "",
-      "source": "Rohlík.cz",
-      "source_url": "https://www.rohlik.cz/"
-    },
-    {
       "id": "rohlik-1459492",
       "store": "Rohlík.cz",
       "store_type": "Online",
@@ -193,6 +180,19 @@
       "price": 109.9,
       "original_price": null,
       "package": "200 g",
+      "valid_until": "",
+      "source": "Rohlík.cz",
+      "source_url": "https://www.rohlik.cz/"
+    },
+    {
+      "id": "rohlik-1354475",
+      "store": "Rohlík.cz",
+      "store_type": "Online",
+      "name": "Dr. Halíř Máslo",
+      "brand": "Dr.HalÍř",
+      "price": 30.5,
+      "original_price": null,
+      "package": "125 g",
       "valid_until": "",
       "source": "Rohlík.cz",
       "source_url": "https://www.rohlik.cz/"
@@ -393,11 +393,11 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1306573",
+      "id": "rohlik-1316905",
       "store": "Rohlík.cz",
       "store_type": "Online",
-      "name": "Matylda BIO Sýr gouda 48% plátky",
-      "brand": "Matylda",
+      "name": "Delacto Gouda plátky bez laktózy",
+      "brand": "Delacto",
       "price": 50.9,
       "original_price": null,
       "package": "100 g",
@@ -406,11 +406,11 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1316905",
+      "id": "rohlik-1306573",
       "store": "Rohlík.cz",
       "store_type": "Online",
-      "name": "Delacto Gouda plátky bez laktózy",
-      "brand": "Delacto",
+      "name": "Matylda BIO Sýr gouda 48% plátky",
+      "brand": "Matylda",
       "price": 50.9,
       "original_price": null,
       "package": "100 g",
@@ -822,14 +822,14 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1381623",
+      "id": "rohlik-1471550",
       "store": "Rohlík.cz",
       "store_type": "Online",
-      "name": "Kri-Kri Originál řecký jogurt 10 %",
-      "brand": "Kri-Kri",
-      "price": 40.5,
+      "name": "Hermes Ovčí jogurt řecký originál",
+      "brand": "Hermes",
+      "price": 42.9,
       "original_price": null,
-      "package": "150 g",
+      "package": "200 g",
       "valid_until": "",
       "source": "Rohlík.cz",
       "source_url": "https://www.rohlik.cz/"
@@ -991,12 +991,12 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-762079",
+      "id": "rohlik-1310073",
       "store": "Rohlík.cz",
       "store_type": "Online",
-      "name": "Meggle Cottage sýr přírodní",
+      "name": "Meggle Cottage sýr bezlaktózový",
       "brand": "Meggle",
-      "price": 42.5,
+      "price": 50.9,
       "original_price": null,
       "package": "180 g",
       "valid_until": "",
@@ -1004,12 +1004,12 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1310073",
+      "id": "rohlik-762079",
       "store": "Rohlík.cz",
       "store_type": "Online",
-      "name": "Meggle Cottage sýr bezlaktózový",
+      "name": "Meggle Cottage sýr přírodní",
       "brand": "Meggle",
-      "price": 50.9,
+      "price": 42.5,
       "original_price": null,
       "package": "180 g",
       "valid_until": "",
@@ -1537,19 +1537,6 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1465242",
-      "store": "Rohlík.cz",
-      "store_type": "Online",
-      "name": "Dr.Oetker Puding vanilkový",
-      "brand": "Dr.Oetker",
-      "price": 13.5,
-      "original_price": null,
-      "package": "38 g",
-      "valid_until": "",
-      "source": "Rohlík.cz",
-      "source_url": "https://www.rohlik.cz/"
-    },
-    {
       "id": "rohlik-1293011",
       "store": "Rohlík.cz",
       "store_type": "Online",
@@ -1558,6 +1545,19 @@
       "price": 20.5,
       "original_price": null,
       "package": "40 g",
+      "valid_until": "",
+      "source": "Rohlík.cz",
+      "source_url": "https://www.rohlik.cz/"
+    },
+    {
+      "id": "rohlik-1465242",
+      "store": "Rohlík.cz",
+      "store_type": "Online",
+      "name": "Dr.Oetker Puding vanilkový",
+      "brand": "Dr.Oetker",
+      "price": 13.5,
+      "original_price": null,
+      "package": "38 g",
       "valid_until": "",
       "source": "Rohlík.cz",
       "source_url": "https://www.rohlik.cz/"
@@ -1836,14 +1836,14 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1460039",
+      "id": "rohlik-1448026",
       "store": "Rohlík.cz",
       "store_type": "Online",
-      "name": "Amadori Krůtí burger, 2 ks",
-      "brand": "Amadori",
-      "price": 69.9,
+      "name": "Zelenka Krůtí mletý polotovar",
+      "brand": "Zelenka",
+      "price": 131.82,
       "original_price": null,
-      "package": "204 g",
+      "package": "cca 0,53 kg",
       "valid_until": "",
       "source": "Rohlík.cz",
       "source_url": "https://www.rohlik.cz/"
@@ -1979,14 +1979,27 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1408923",
+      "id": "rohlik-1384955",
       "store": "Rohlík.cz",
       "store_type": "Online",
-      "name": "MASO! Vepřová krkovice v celku",
-      "brand": "MASO!",
-      "price": 304.4,
+      "name": "Vepřová plec",
+      "brand": null,
+      "price": 176.28,
       "original_price": null,
-      "package": "cca 1,05 kg",
+      "package": "cca 1,2 kg",
+      "valid_until": "",
+      "source": "Rohlík.cz",
+      "source_url": "https://www.rohlik.cz/"
+    },
+    {
+      "id": "rohlik-1384901",
+      "store": "Rohlík.cz",
+      "store_type": "Online",
+      "name": "Vepřová pečeně",
+      "brand": null,
+      "price": 215.88,
+      "original_price": null,
+      "package": "cca 1,2 kg",
       "valid_until": "",
       "source": "Rohlík.cz",
       "source_url": "https://www.rohlik.cz/"
@@ -2013,19 +2026,6 @@
       "price": 220.9,
       "original_price": null,
       "package": "cca 0,76 kg",
-      "valid_until": "",
-      "source": "Rohlík.cz",
-      "source_url": "https://www.rohlik.cz/"
-    },
-    {
-      "id": "rohlik-1384955",
-      "store": "Rohlík.cz",
-      "store_type": "Online",
-      "name": "Vepřová plec",
-      "brand": null,
-      "price": 176.28,
-      "original_price": null,
-      "package": "cca 1,2 kg",
       "valid_until": "",
       "source": "Rohlík.cz",
       "source_url": "https://www.rohlik.cz/"
@@ -2096,14 +2096,14 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1409170",
+      "id": "rohlik-1466474",
       "store": "Rohlík.cz",
       "store_type": "Online",
-      "name": "MASO! Hovězí přední",
+      "name": "MASO! Hovězí karabáček",
       "brand": "MASO!",
-      "price": 318.62,
+      "price": 244.93,
       "original_price": null,
-      "package": "cca 0,89 kg",
+      "package": "cca 0,7 kg",
       "valid_until": "",
       "source": "Rohlík.cz",
       "source_url": "https://www.rohlik.cz/"
@@ -4982,19 +4982,6 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1441346",
-      "store": "Rohlík.cz",
-      "store_type": "Online",
-      "name": "Rosické těstoviny špagety",
-      "brand": "Rosické těstoviny",
-      "price": 37.5,
-      "original_price": null,
-      "package": "500 g",
-      "valid_until": "",
-      "source": "Rohlík.cz",
-      "source_url": "https://www.rohlik.cz/"
-    },
-    {
       "id": "rohlik-1477768",
       "store": "Rohlík.cz",
       "store_type": "Online",
@@ -5003,6 +4990,19 @@
       "price": 37.9,
       "original_price": null,
       "package": "250 g",
+      "valid_until": "",
+      "source": "Rohlík.cz",
+      "source_url": "https://www.rohlik.cz/"
+    },
+    {
+      "id": "rohlik-1441346",
+      "store": "Rohlík.cz",
+      "store_type": "Online",
+      "name": "Rosické těstoviny špagety",
+      "brand": "Rosické těstoviny",
+      "price": 37.5,
+      "original_price": null,
+      "package": "500 g",
       "valid_until": "",
       "source": "Rohlík.cz",
       "source_url": "https://www.rohlik.cz/"
@@ -5086,12 +5086,12 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1404307",
+      "id": "rohlik-1412796",
       "store": "Rohlík.cz",
       "store_type": "Online",
-      "name": "Adriana Tradizionale Spaghetti",
-      "brand": "Adriana",
-      "price": 51.9,
+      "name": "Barilla pasta Spaghetti",
+      "brand": "Barilla",
+      "price": 67.5,
       "original_price": null,
       "package": "500 g",
       "valid_until": "",
@@ -6685,6 +6685,19 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
+      "id": "rohlik-800851",
+      "store": "Rohlík.cz",
+      "store_type": "Online",
+      "name": "Franz Josef Kaiser Extra panenský olivový olej",
+      "brand": "Franz Josef Kaiser",
+      "price": 238.9,
+      "original_price": null,
+      "package": "500 ml",
+      "valid_until": "",
+      "source": "Rohlík.cz",
+      "source_url": "https://www.rohlik.cz/"
+    },
+    {
       "id": "rohlik-1420397",
       "store": "Rohlík.cz",
       "store_type": "Online",
@@ -6706,19 +6719,6 @@
       "price": 234.9,
       "original_price": null,
       "package": "500 ml",
-      "valid_until": "",
-      "source": "Rohlík.cz",
-      "source_url": "https://www.rohlik.cz/"
-    },
-    {
-      "id": "rohlik-1437981",
-      "store": "Rohlík.cz",
-      "store_type": "Online",
-      "name": "Terra Creta Estate PDO Kolymvari extra panenský olivový olej",
-      "brand": "Terra Creta",
-      "price": 599.9,
-      "original_price": null,
-      "package": "1 l",
       "valid_until": "",
       "source": "Rohlík.cz",
       "source_url": "https://www.rohlik.cz/"
@@ -7582,12 +7582,12 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1422501",
+      "id": "rohlik-1484043",
       "store": "Rohlík.cz",
       "store_type": "Online",
-      "name": "Pappudia Pomerančový džus 100% RFA",
-      "brand": "Pappudia",
-      "price": 69.9,
+      "name": "Yutto Džus jablečný 100%",
+      "brand": "Yutto",
+      "price": 24.9,
       "original_price": null,
       "package": "1 l",
       "valid_until": "",
@@ -7608,12 +7608,12 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1484043",
+      "id": "rohlik-1422501",
       "store": "Rohlík.cz",
       "store_type": "Online",
-      "name": "Yutto Džus jablečný 100%",
-      "brand": "Yutto",
-      "price": 24.9,
+      "name": "Pappudia Pomerančový džus 100% RFA",
+      "brand": "Pappudia",
+      "price": 69.9,
       "original_price": null,
       "package": "1 l",
       "valid_until": "",
@@ -7712,32 +7712,6 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1375383",
-      "store": "Rohlík.cz",
-      "store_type": "Online",
-      "name": "Mattoni minerální voda neperlivá (6x1,5l)",
-      "brand": "Mattoni",
-      "price": 103.15,
-      "original_price": null,
-      "package": "9 l",
-      "valid_until": "",
-      "source": "Rohlík.cz",
-      "source_url": "https://www.rohlik.cz/"
-    },
-    {
-      "id": "rohlik-1462977",
-      "store": "Rohlík.cz",
-      "store_type": "Online",
-      "name": "Mattoni Minerální voda jemně perlivá sklo",
-      "brand": "Mattoni",
-      "price": 18.9,
-      "original_price": null,
-      "package": "1 l",
-      "valid_until": "",
-      "source": "Rohlík.cz",
-      "source_url": "https://www.rohlik.cz/"
-    },
-    {
       "id": "rohlik-1375375",
       "store": "Rohlík.cz",
       "store_type": "Online",
@@ -7759,6 +7733,32 @@
       "price": 19.9,
       "original_price": null,
       "package": "1,5 l",
+      "valid_until": "",
+      "source": "Rohlík.cz",
+      "source_url": "https://www.rohlik.cz/"
+    },
+    {
+      "id": "rohlik-1408053",
+      "store": "Rohlík.cz",
+      "store_type": "Online",
+      "name": "Jana Jamnica Minerální voda (6x1,5l)",
+      "brand": "Jana",
+      "price": 292.9,
+      "original_price": null,
+      "package": "9 l",
+      "valid_until": "",
+      "source": "Rohlík.cz",
+      "source_url": "https://www.rohlik.cz/"
+    },
+    {
+      "id": "rohlik-1417979",
+      "store": "Rohlík.cz",
+      "store_type": "Online",
+      "name": "Mattoni Minerální voda neperlivá sklo",
+      "brand": "Mattoni",
+      "price": 18.9,
+      "original_price": null,
+      "package": "1 l",
       "valid_until": "",
       "source": "Rohlík.cz",
       "source_url": "https://www.rohlik.cz/"
@@ -7816,19 +7816,6 @@
       "source_url": "https://www.rohlik.cz/"
     },
     {
-      "id": "rohlik-1299233",
-      "store": "Rohlík.cz",
-      "store_type": "Online",
-      "name": "Hami Sušenky keksíky",
-      "brand": null,
-      "price": 46.9,
-      "original_price": 65.9,
-      "package": "180 g",
-      "valid_until": "2027-01-04T23:59:00+01:00",
-      "source": "Rohlík.cz – Akce týdne",
-      "source_url": "https://www.rohlik.cz/"
-    },
-    {
       "id": "rohlik-1310823",
       "store": "Rohlík.cz",
       "store_type": "Online",
@@ -7839,6 +7826,19 @@
       "package": "200 g",
       "valid_until": "",
       "source": "Rohlík.cz",
+      "source_url": "https://www.rohlik.cz/"
+    },
+    {
+      "id": "rohlik-1299233",
+      "store": "Rohlík.cz",
+      "store_type": "Online",
+      "name": "Hami Sušenky keksíky",
+      "brand": null,
+      "price": 46.9,
+      "original_price": 65.9,
+      "package": "180 g",
+      "valid_until": "2027-01-04T23:59:00+01:00",
+      "source": "Rohlík.cz – Akce týdne",
       "source_url": "https://www.rohlik.cz/"
     },
     {
