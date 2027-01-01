@@ -77,6 +77,7 @@ function App() {
   const [pdfOffers, setPdfOffers] = useState([]);
   const [pdfFileName, setPdfFileName] = useState("");
 
+
   useEffect(() => {
     if (active !== "offers") return;
 
@@ -101,10 +102,28 @@ function App() {
           throw new Error("Soubor s nabídkami má nesprávný formát.");
         }
 
+        let rohlikOffers = [];
+
+        try {
+          const rohlikResponse = await fetch(
+            `${import.meta.env.BASE_URL}data/rohlik-offers.json`
+          );
+
+          if (rohlikResponse.ok) {
+            const rohlikData = await rohlikResponse.json();
+
+            if (Array.isArray(rohlikData.offers)) {
+              rohlikOffers = rohlikData.offers;
+            }
+          }
+        } catch {
+          // Rohlík je samostatný zdroj. Ostatní obchody fungují dál.
+        }
+
         const saved = readLocalArray("spajz-manual-offers");
 
         if (!cancelled) {
-          setOffers([...saved, ...data.offers]);
+          setOffers([...saved, ...data.offers, ...rohlikOffers]);
           setUpdatedAt(data.updated_at || null);
         }
       } catch (err) {
@@ -122,6 +141,7 @@ function App() {
       cancelled = true;
     };
   }, [active]);
+
 
   function handleChange(event) {
     const { name, value } = event.target;
