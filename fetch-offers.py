@@ -1,3 +1,4 @@
+
 import json
 import re
 import sys
@@ -33,32 +34,23 @@ def fetch(url):
         return response.read()
 
 
-def find_leaflet(index_url, path_prefix, required_word, label):
+def find_leaflet(index_url, path_prefix, required_word, label, excluded_words=()):
     soup = BeautifulSoup(fetch(index_url), "html.parser")
     candidates = []
 
     for link in soup.find_all("a", href=True):
-        href = link["href"]
+        href = link["href"].lower()
 
-        if path_prefix in href and required_word in href.lower():
-            candidates.append(urljoin(BASE, href))
+        if path_prefix not in href:
+            continue
 
-    if not candidates:
-        raise RuntimeError(
-            f"Nepodařilo se najít aktuální leták: {label}."
-        )
+        if required_word not in href:
+            continue
 
-    return candidates[0]
+        if any(word in href for word in excluded_words):
+            continue
 
-    for link in soup.find_all("a", href=True):
-        href = link["href"]
-        context = " ".join(link.parent.get_text(" ", strip=True).split())
-        full_text = (
-            link.get_text(" ", strip=True) + " " + context
-        ).lower()
-
-        if path_prefix in href and required_word in full_text:
-            candidates.append(urljoin(BASE, href))
+        candidates.append(urljoin(BASE, link["href"]))
 
     if not candidates:
         raise RuntimeError(
@@ -146,15 +138,16 @@ def main():
             "label": "Tesco Supermarket",
             "prefix": "tesco-sm"
         },
-                {
+        {
             "store": "Lidl",
             "store_type": "Hlavní leták",
             "index": BASE + "/lidl-letak/",
             "path": "/lidl-letak/od-",
             "word": "pondeli",
             "label": "Lidl",
-            "prefix": "lidl"
-        },
+            "prefix": "lidl",
+            "exclude": ["hity", "spotrebni"]
+        }
     ]
 
     all_offers = []
@@ -165,7 +158,8 @@ def main():
             source["index"],
             source["path"],
             source["word"],
-            source["label"]
+            source["label"],
+            source.get("exclude", ())
         )
 
         found = extract_offers(
@@ -183,6 +177,7 @@ def main():
 
         all_offers.extend(found)
         source_urls[source["label"]] = url
+
         print(
             f"Načteno {len(found)} nabídek: {source['label']}."
         )
