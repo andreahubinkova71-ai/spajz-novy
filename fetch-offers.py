@@ -145,7 +145,16 @@ def main():
             "word": "supermarket",
             "label": "Tesco Supermarket",
             "prefix": "tesco-sm"
-        }
+        },
+                {
+            "store": "Lidl",
+            "store_type": "Hlavní leták",
+            "index": BASE + "/lidl-letak/",
+            "path": "/lidl-letak/od-",
+            "word": "pondeli",
+            "label": "Lidl",
+            "prefix": "lidl"
+        },
     ]
 
     all_offers = []
