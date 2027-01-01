@@ -10,11 +10,41 @@ from rohlik_api import RohlikAPI, SITES
 
 
 SEARCH_TERMS = [
-    "mléko", "máslo", "vejce", "eidam", "bílý jogurt",
-    "tvaroh", "kuřecí prsa", "mleté maso", "brambory",
-    "rýže", "těstoviny", "hladká mouka", "cukr",
-    "slunečnicový olej", "banány", "jablka", "rajčata",
-    "okurka", "šunka", "toastový chléb",
+    # Mléčné výrobky
+    "mléko", "máslo", "eidam", "gouda", "mozzarella",
+    "bílý jogurt", "ovocný jogurt", "řecký jogurt",
+    "tvaroh", "cottage", "zakysaná smetana", "smetana",
+    "sýr", "lučina", "termix", "pudink",
+
+    # Maso a uzeniny
+    "kuřecí prsa", "kuřecí maso", "krůtí maso",
+    "mleté maso", "vepřové maso", "hovězí maso",
+    "šunka", "salám", "párky", "klobása", "slanina",
+
+    # Ovoce
+    "banány", "jablka", "hrušky", "pomeranče",
+    "mandarinky", "jahody", "hroznové víno",
+    "citrony", "borůvky", "kiwi",
+
+    # Zelenina
+    "brambory", "mrkev", "rajčata", "okurka",
+    "paprika", "cibule", "česnek", "brokolice",
+    "květák", "salát", "cuketa",
+
+    # Přílohy a pečení
+    "rýže", "těstoviny", "špagety", "hladká mouka",
+    "polohrubá mouka", "cukr", "strouhanka",
+    "ovesné vločky", "kuskus", "bulgur",
+
+    # Pečivo
+    "toastový chléb", "chléb", "rohlíky", "housky",
+    "tortilla", "bageta",
+
+    # Ostatní
+    "vejce", "slunečnicový olej", "olivový olej",
+    "kečup", "hořčice", "majonéza", "med",
+    "marmeláda", "kakao", "káva", "čaj",
+    "džus", "minerální voda", "sušenky", "čokoláda",
 ]
 
 
@@ -69,7 +99,7 @@ async def main():
     try:
         async with client:
             for term in SEARCH_TERMS:
-                results = await client.products.search(term, limit=3)
+                results = await client.products.search(term, limit=8)
 
                 if results and results.results:
                     if term == SEARCH_TERMS[0]:
