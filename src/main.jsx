@@ -150,7 +150,7 @@ const totalPortions = adults + children * childPortion;
 
 
   useEffect(() => {
-    if (active !== "offers") return;
+    if (active !== "offers" && active !== "shopping") return;
 
     let cancelled = false;
 
