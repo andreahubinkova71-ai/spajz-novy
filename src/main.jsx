@@ -7,6 +7,8 @@ import { recipes as recipesPart1 } from "./recipes-1";
 import { recipesPart2 } from "./recipes-2";
 import "./style.css";
 
+const allRecipes = [...recipesPart1, ...recipesPart2];
+
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
 const sections = [
