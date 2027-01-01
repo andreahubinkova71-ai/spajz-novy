@@ -147,6 +147,16 @@ def main():
             "label": "Lidl",
             "prefix": "lidl",
             "exclude": ["hity", "spotrebni"]
+        },
+                {
+            "store": "Kaufland",
+            "store_type": "Hlavní leták",
+            "index": BASE + "/kaufland-letak/",
+            "path": "/kaufland-letak/od-",
+            "word": "pondeli",
+            "label": "Kaufland",
+            "prefix": "kaufland",
+            "exclude": ["spotrebni"]
         }
     ]
 
