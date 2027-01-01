@@ -62,6 +62,11 @@ const [children, setChildren] = useState(0);
 const [childPortion, setChildPortion] = useState(0.5);
 
 const totalPortions = adults + children * childPortion;
+  useEffect(() => {
+  localStorage.setItem("spajz-adults", String(adults));
+  localStorage.setItem("spajz-children", String(children));
+  localStorage.setItem("spajz-child-portion", String(childPortion));
+}, [adults, children, childPortion]);
   const [offers, setOffers] = useState([]);
   const [selectedStore, setSelectedStore] = useState("Všechny");
   const [loading, setLoading] = useState(false);
