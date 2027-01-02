@@ -516,6 +516,22 @@ const totalPortions = adults + children * childPortion;
     );
   }
 
+       // Pažitka – pouze samotná bylinka, ne sýrové pomazánky.
+  if (ingredientName.includes("pazitka")) {
+    return (
+      productName.includes("pazitka") &&
+      category.includes("bylinky")
+    );
+  }
+
+  // Cottage – pouze skutečný cottage sýr, ne cottage pomazánky.
+  if (ingredientName.includes("cottage")) {
+    return (
+      productName.includes("cottage") &&
+      category.includes("syry a tvarohy") &&
+      !/pomazank|tunak|losos|paprick|zeleninou|repa/.test(productName)
+    );
+  } 
   // Obecné hledání: všechna slova suroviny musí být v názvu.
   const words = ingredientName.split(/\s+/).filter(Boolean);
 
