@@ -436,6 +436,18 @@ const totalPortions = adults + children * childPortion;
   );
 }
 
+      if (
+  ingredientName.includes("passata") ||
+  ingredientName.includes("pasata")
+) {
+  return (
+    (
+      productName.includes("pasirovana rajcata") ||
+      productName.includes("omacka z pasirovanych rajcat")
+    ) &&
+    !/protlak|ke[cč]up|ryba|tunak|makrela|sardink/.test(productName)
+  );
+}
       if (ingredientName.includes("kakao")) {
         return (
           /\bkakao\b/.test(productName) &&
