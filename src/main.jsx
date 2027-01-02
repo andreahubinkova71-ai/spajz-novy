@@ -446,14 +446,6 @@ const totalPortions = adults + children * childPortion;
       return words.every((word) => productName.includes(word));
     });
 
-
-      const words = ingredientName
-        .split(/\s+/)
-        .filter(Boolean);
-
-      return words.every((word) => productName.includes(word));
-    });
-
     const suitableOffers = matches
       .map((offer) => {
         const pack = parsePackage(
