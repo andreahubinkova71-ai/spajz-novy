@@ -381,7 +381,7 @@ const totalPortions = adults + children * childPortion;
     ? tescoCatalog
         .map((product) => {
           const packageMatch = String(product.name || "").match(
-            /(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|ks|kus)?\b/i
+            /(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|ks|kus)\b/i
           );
 
           return {
