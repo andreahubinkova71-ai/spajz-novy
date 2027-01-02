@@ -407,13 +407,14 @@ const totalPortions = adults + children * childPortion;
       const category = normalize(offer.category || "");
 
       if (ingredientName.includes("tvaroh")) {
-        return (
-          productName.includes("tvaroh") &&
-          !productName.includes("tvarohovy syr") &&
-          !productName.includes("syrovy") &&
-          category.includes("syry a tvarohy")
-        );
-      }
+  return (
+    productName.includes("tvaroh") &&
+    productName.includes("polotucny") &&
+    !productName.includes("tvarohovy syr") &&
+    !productName.includes("syrovy") &&
+    category.includes("syry a tvarohy")
+  );
+}
 
       if (ingredientName.includes("eidam")) {
         return (
