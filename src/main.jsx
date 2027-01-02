@@ -126,6 +126,7 @@ const totalPortions = adults + children * childPortion;
   localStorage.setItem("spajz-child-portion", String(childPortion));
 }, [adults, children, childPortion]);
   const [offers, setOffers] = useState([]);
+  const [tescoCatalog, setTescoCatalog] = useState([]);
   const [selectedStore, setSelectedStore] = useState("Všechny");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -147,6 +148,37 @@ const totalPortions = adults + children * childPortion;
   const [pdfError, setPdfError] = useState("");
   const [pdfOffers, setPdfOffers] = useState([]);
   const [pdfFileName, setPdfFileName] = useState("");
+  useEffect(() => {
+  let cancelled = false;
+
+  async function loadTescoCatalog() {
+    try {
+      const response = await fetch(
+        `${import.meta.env.BASE_URL}data/tesco-catalog.json`
+      );
+
+      if (!response.ok) {
+        throw new Error("Katalog Tesco se nepodařilo načíst.");
+      }
+
+      const data = await response.json();
+
+      if (!cancelled) {
+        setTescoCatalog(
+          Array.isArray(data.products) ? data.products : []
+        );
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  loadTescoCatalog();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
 
   useEffect(() => {
