@@ -417,11 +417,12 @@ const totalPortions = adults + children * childPortion;
 }
 
       if (ingredientName.includes("eidam")) {
-        return (
-          productName.includes("eidam") &&
-          !/violife|rostlinny|rostlinne|vegan|plant/.test(productName)
-        );
-      }
+  return (
+    productName.includes("eidam") &&
+    category.includes("syry a tvarohy") &&
+    !/violife|rostlinny|rostlinne|vegan|plant/.test(productName)
+  );
+}
 
       if (ingredientName.includes("banan")) {
         return (
