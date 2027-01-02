@@ -629,7 +629,7 @@ const totalPortions = adults + children * childPortion;
         };
       }
 
-            // Volně vážené potraviny – cena podle kilogramu nebo litru.
+                  // Volně vážené potraviny – cena podle kilogramu nebo litru.
       if (
         !pack &&
         (
@@ -646,6 +646,23 @@ const totalPortions = adults + children * childPortion;
           quantity: 1,
         };
       }
+
+      // Zboží prodávané po kusech – například okurka.
+      if (
+        !pack &&
+        normalize(offer.unit_type) === "kus" &&
+        requiredUnit === "ks"
+      ) {
+        const unitPrice = Number(offer.unit_price) || price;
+
+        return {
+          offer,
+          pack: { amount: 1, unit: "ks" },
+          price: unitPrice,
+          quantity: Math.ceil(requiredAmount),
+        };
+      }
+
       if (!pack || !pack.amount) return null;
 
       // U passaty bereme 1 g přibližně jako 1 ml.
