@@ -660,7 +660,7 @@ const totalPortions = adults + children * childPortion;
       packageSize: ingredientName.includes("banan")
   ? `${best.pack.amount} g (cca ${Math.ceil(best.pack.amount / 180)} ks)`
   : best.offer.package || best.offer.baleni || best.offer.gramaz || `${best.pack.amount} ${best.pack.unit}`,
-      price: best.price,
+      price: best.price * best.quantity,
       store: shoppingStore,
       checked: false,
       source: "meal-plan",
