@@ -399,6 +399,7 @@ const totalPortions = adults + children * childPortion;
   const generatedItems = [...totals.values()].map((item, index) => {
         const ingredientName = normalize(item.name);
 
+    
     const matches = storeOffers.filter((offer) => {
       const productName = normalize(
         offer.name || offer.product || offer.nazev
@@ -408,8 +409,16 @@ const totalPortions = adults + children * childPortion;
       if (ingredientName.includes("tvaroh")) {
         return (
           productName.includes("tvaroh") &&
-          category.includes("syry a tvarohy") &&
-          !productName.includes("syrovy")
+          !productName.includes("tvarohovy syr") &&
+          !productName.includes("syrovy") &&
+          category.includes("syry a tvarohy")
+        );
+      }
+
+      if (ingredientName.includes("eidam")) {
+        return (
+          productName.includes("eidam") &&
+          !/violife|rostlinny|rostlinne|vegan|plant/.test(productName)
         );
       }
 
@@ -429,6 +438,14 @@ const totalPortions = adults + children * childPortion;
           )
         );
       }
+
+      const words = ingredientName
+        .split(/\s+/)
+        .filter(Boolean);
+
+      return words.every((word) => productName.includes(word));
+    });
+
 
       const words = ingredientName
         .split(/\s+/)
