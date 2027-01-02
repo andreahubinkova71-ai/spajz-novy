@@ -376,11 +376,11 @@ const totalPortions = adults + children * childPortion;
     return;
   }
 
-  const storeOffers =
-  normalize(shoppingStore) === "tesco"
-    ? tescoCatalog
-        .map((product) => {
-          const packageMatch = String(product.name || "").match(
+    const storeOffers =
+    normalize(shoppingStore) === "tesco"
+      ? tescoCatalog.map((product) => {
+          const name = String(product.name || "");
+          const packageMatch = name.match(
             /(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|ks|kus)\b/i
           );
 
@@ -390,12 +390,11 @@ const totalPortions = adults + children * childPortion;
             package: packageMatch ? packageMatch[0] : "",
           };
         })
-        .filter((product) => product.package)
-    : offers.filter(
-        (offer) =>
-          normalize(offer.store || offer.obchod) ===
-          normalize(shoppingStore)
-      );
+      : offers.filter(
+          (offer) =>
+            normalize(offer.store || offer.obchod) ===
+            normalize(shoppingStore)
+        );
 
   const generatedItems = [...totals.values()].map((item, index) => {
     const words = normalize(item.name)
