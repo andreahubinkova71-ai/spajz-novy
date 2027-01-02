@@ -376,18 +376,37 @@ const totalPortions = adults + children * childPortion;
     return;
   }
 
-    const storeOffers =
+      const storeOffers =
     normalize(shoppingStore) === "tesco"
       ? tescoCatalog.map((product) => {
           const name = String(product.name || "");
+          const normalizedName = normalize(name);
           const packageMatch = name.match(
             /(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|ks|kus)\b/i
           );
 
+          let packageSize = packageMatch ? packageMatch[0] : "";
+
+          if (
+            !packageSize &&
+            normalizedName === "organic banany" &&
+            normalize(product.category) === "bio"
+          ) {
+            packageSize = "1 ks (cca 180 g)";
+          }
+
+          if (
+            !packageSize &&
+            normalizedName === "cesnek" &&
+            normalize(product.category) === "zelenina"
+          ) {
+            packageSize = "1 hlavička";
+          }
+
           return {
             ...product,
             store: "Tesco",
-            package: packageMatch ? packageMatch[0] : "",
+            package: packageSize,
           };
         })
       : offers.filter(
