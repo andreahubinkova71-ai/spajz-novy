@@ -425,12 +425,16 @@ const totalPortions = adults + children * childPortion;
 }
 
       if (ingredientName.includes("banan")) {
-        return (
-          productName.includes("banan") &&
-          (category.includes("ovoce") ||
-            category.includes("zelenina"))
-        );
-      }
+  return (
+    productName.includes("banan") &&
+    (
+      category.includes("ovoce") ||
+      category.includes("zelenina") ||
+      category.includes("bio")
+    ) &&
+    !/jogurt|dezert|zmrzlina|susenk|tycink|detska strava/.test(productName)
+  );
+}
 
       if (ingredientName.includes("kakao")) {
         return (
