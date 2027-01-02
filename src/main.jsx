@@ -420,68 +420,107 @@ const totalPortions = adults + children * childPortion;
 
     
     const matches = storeOffers.filter((offer) => {
-      const productName = normalize(
-        offer.name || offer.product || offer.nazev
-      );
-      const category = normalize(offer.category || "");
-
-      if (ingredientName.includes("tvaroh")) {
-  return (
-    productName.includes("tvaroh") &&
-    productName.includes("polotucny") &&
-    !productName.includes("tvarohovy syr") &&
-    !productName.includes("syrovy") &&
-    category.includes("syry a tvarohy")
+  const productName = normalize(
+    offer.name || offer.product || offer.nazev
   );
-}
+  const category = normalize(offer.category || "");
 
-      if (ingredientName.includes("eidam")) {
-  return (
-    productName.includes("eidam") &&
-    category.includes("syry a tvarohy") &&
-    !/violife|rostlinny|rostlinne|vegan|plant/.test(productName)
-  );
-}
+  const hasWord = (text, word) =>
+    new RegExp(`(^|\\s)${word}($|\\s)`).test(text);
 
-      if (ingredientName.includes("banan")) {
-  return (
-    productName.includes("banan") &&
-    (
-      category.includes("ovoce") ||
-      category.includes("zelenina") ||
-      category.includes("bio")
-    ) &&
-    !/jogurt|dezert|zmrzlina|susenk|tycink|detska strava/.test(productName)
-  );
-}
+  // Máslo – pouze skutečné máslo, ne fazole ani pomazánky.
+  if (ingredientName === "maslo") {
+    return (
+      hasWord(productName, "maslo") &&
+      !/fazol|arasid|pomazank|rostlinny|margarin/.test(productName) &&
+      /maslo|margarin/.test(category)
+    );
+  }
 
-      if (
-  ingredientName.includes("passata") ||
-  ingredientName.includes("pasata")
-) {
-  return (
-    (
-      productName.includes("pasirovana rajcata") ||
-      productName.includes("omacka z pasirovanych rajcat")
-    ) &&
-    !/protlak|ke[cč]up|ryba|tunak|makrela|sardink/.test(productName)
-  );
-}
-      if (ingredientName.includes("kakao")) {
-        return (
-          /\bkakao\b/.test(productName) &&
-          !/dezert|croissant|oplatk|susenk|pomazank|tycink|cokolad/.test(
-            productName
-          )
-        );
-      }
+  // Chléb – ne mouka, směsi na pečení ani jiné výrobky.
+  if (ingredientName === "chleb") {
+    return (
+      hasWord(productName, "chleb") &&
+      !/mouka|mouky|sm[eě]s|krutony|strouhank|knedlik/.test(productName) &&
+      /pecivo|chleb/.test(category)
+    );
+  }
 
-      const words = ingredientName
-        .split(/\s+/)
-        .filter(Boolean);
+  // Toastový chléb – pouze toastový výrobek.
+  if (ingredientName.includes("toast")) {
+    return (
+      productName.includes("toast") &&
+      /pecivo/.test(category) &&
+      !/pomazank|chips|susenk/.test(productName)
+    );
+  }
 
-      return words.every((word) => productName.includes(word));
-    });
+  // Pomazánkové máslo.
+  if (ingredientName.includes("pomazankove maslo")) {
+    return (
+      productName.includes("pomazankove") &&
+      productName.includes("maslo")
+    );
+  }
+
+  // Arašídové máslo.
+  if (ingredientName.includes("arasidove maslo")) {
+    return (
+      productName.includes("arasidove") &&
+      productName.includes("maslo")
+    );
+  }
+
+  // Tvaroh – měkký polotučný.
+  if (ingredientName.includes("tvaroh")) {
+    return (
+      productName.includes("tvaroh") &&
+      productName.includes("polotucny") &&
+      !/tvarohovy syr|syrovy/.test(productName) &&
+      category.includes("syry a tvarohy")
+    );
+  }
+
+  // Eidam – skutečný sýr, ne rostlinná náhražka.
+  if (ingredientName.includes("eidam")) {
+    return (
+      productName.includes("eidam") &&
+      category.includes("syry a tvarohy") &&
+      !/violife|rostlinny|rostlinne|vegan|plant/.test(productName)
+    );
+  }
+
+  // Banány – čerstvé ovoce.
+  if (ingredientName.includes("banan")) {
+    return (
+      productName.includes("banan") &&
+      /ovoce|zelenina|bio/.test(category) &&
+      !/jogurt|dezert|zmrzlina|susenk|tycink|detska strava/.test(productName)
+    );
+  }
+
+  // Passata – pasírovaná rajčata.
+  if (ingredientName.includes("passata") || ingredientName.includes("pasata")) {
+    return (
+      /pasirovana rajcata|omacka z pasirovanych rajcat/.test(productName) &&
+      !/protlak|ke[cč]up|ryba|tunak|makrela|sardink/.test(productName)
+    );
+  }
+
+  // Kakao – kakaový prášek, ne sladkosti s kakaem.
+  if (ingredientName === "kakao") {
+    return (
+      hasWord(productName, "kakao") &&
+      !/dezert|croissant|oplatk|susenk|pomazank|tycink|cokolad/.test(productName) &&
+      /kakao|kav|caj|peceni/.test(category)
+    );
+  }
+
+  // Obecné hledání: všechna slova suroviny musí být v názvu.
+  const words = ingredientName.split(/\s+/).filter(Boolean);
+
+  return words.every((word) => productName.includes(word));
+});
 
       const suitableOffers = matches
     .map((offer) => {
