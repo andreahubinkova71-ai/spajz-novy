@@ -397,14 +397,42 @@ const totalPortions = adults + children * childPortion;
         );
 
   const generatedItems = [...totals.values()].map((item, index) => {
-    const words = normalize(item.name)
-      .split(/\s+/)
-      .filter(Boolean);
+        const ingredientName = normalize(item.name);
 
     const matches = storeOffers.filter((offer) => {
       const productName = normalize(
         offer.name || offer.product || offer.nazev
       );
+      const category = normalize(offer.category || "");
+
+      if (ingredientName.includes("tvaroh")) {
+        return (
+          productName.includes("tvaroh") &&
+          category.includes("syry a tvarohy") &&
+          !productName.includes("syrovy")
+        );
+      }
+
+      if (ingredientName.includes("banan")) {
+        return (
+          productName.includes("banan") &&
+          (category.includes("ovoce") ||
+            category.includes("zelenina"))
+        );
+      }
+
+      if (ingredientName.includes("kakao")) {
+        return (
+          /\bkakao\b/.test(productName) &&
+          !/dezert|croissant|oplatk|susenk|pomazank|tycink|cokolad/.test(
+            productName
+          )
+        );
+      }
+
+      const words = ingredientName
+        .split(/\s+/)
+        .filter(Boolean);
 
       return words.every((word) => productName.includes(word));
     });
