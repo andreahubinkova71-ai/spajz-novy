@@ -483,41 +483,120 @@ const totalPortions = adults + children * childPortion;
       return words.every((word) => productName.includes(word));
     });
 
-    const suitableOffers = matches
-      .map((offer) => {
-        const pack = parsePackage(
-          offer.package || offer.baleni || offer.gramaz
-        );
+      const suitableOffers = matches
+    .map((offer) => {
+      const productName = normalize(
+        offer.name || offer.product || offer.nazev
+      );
 
-        if (!pack || !pack.amount) return null;
+      const ingredientName = normalize(item.name);
+      const originalUnit = normalize(item.unit);
+      let requiredUnit = originalUnit;
+      let requiredAmount = Number(item.amount) || 0;
 
-        let requiredUnit = normalize(item.unit);
-        if (requiredUnit === "kg") requiredUnit = "g";
-        if (requiredUnit === "l") requiredUnit = "ml";
-        if (["kus", "kusů"].includes(requiredUnit)) requiredUnit = "ks";
+      if (requiredUnit === "kg") {
+        requiredUnit = "g";
+        requiredAmount *= 1000;
+      }
+      if (requiredUnit === "l") {
+        requiredUnit = "ml";
+        requiredAmount *= 1000;
+      }
+      if (["kus", "kusů"].includes(requiredUnit)) {
+        requiredUnit = "ks";
+      }
 
-        let requiredAmount = item.amount;
+      const price = Number(
+        String(offer.price ?? offer.cena ?? 0).replace(",", ".")
+      );
 
-        if (normalize(item.unit) === "kg") requiredAmount *= 1000;
-        if (normalize(item.unit) === "l") requiredAmount *= 1000;
+      if (!price || !requiredAmount) return null;
 
-        if (pack.unit !== requiredUnit) return null;
+      const pack = parsePackage(
+        offer.package || offer.baleni || offer.gramaz
+      );
 
-        const price = Number(
-          String(offer.price ?? offer.cena ?? 0).replace(",", ".")
-        );
+      // Vážení eidamu: cena je za kilogram.
+      if (
+        ingredientName.includes("eidam") &&
+        productName.includes("eidam 30%") &&
+        requiredUnit === "g"
+      ) {
+        const unitPrice = Number(offer.unit_price) || price;
+        return {
+          offer,
+          pack: { amount: requiredAmount, unit: "g" },
+          price: unitPrice * requiredAmount / 1000,
+          quantity: 1,
+        };
+      }
 
-        if (!price) return null;
+      // Volné banány: orientačně jeden kus = 180 g.
+      if (
+        ingredientName.includes("banan") &&
+        productName === "organic banany"
+      ) {
+        const unitPrice = Number(offer.unit_price) || 49.9;
+        const grams = requiredUnit === "ks"
+          ? requiredAmount * 180
+          : requiredUnit === "g"
+            ? requiredAmount
+            : 0;
+
+        if (!grams) return null;
 
         return {
           offer,
-          pack,
-          price,
-          quantity: Math.ceil(requiredAmount / pack.amount),
+          pack: { amount: grams, unit: "g" },
+          price: unitPrice * grams / 1000,
+          quantity: 1,
         };
-      })
-      .filter(Boolean)
-      .sort((a, b) => a.price / a.pack.amount - b.price / b.pack.amount);
+      }
+
+      // Volný česnek: orientačně jedna hlavička = 5 stroužků.
+      if (
+        ingredientName.includes("cesnek") &&
+        productName === "cesnek"
+      ) {
+        const heads = originalUnit.includes("strouzek")
+          ? Math.ceil(requiredAmount / 5)
+          : requiredUnit === "ks"
+            ? Math.ceil(requiredAmount)
+            : 0;
+
+        if (!heads) return null;
+
+        return {
+          offer,
+          pack: { amount: heads, unit: "hlavička" },
+          price: price * heads,
+          quantity: 1,
+        };
+      }
+
+      if (!pack || !pack.amount) return null;
+
+      // U passaty bereme 1 g přibližně jako 1 ml.
+      if (
+        (ingredientName.includes("passata") ||
+          ingredientName.includes("pasata")) &&
+        ["g", "ml"].includes(pack.unit) &&
+        ["g", "ml"].includes(requiredUnit)
+      ) {
+        pack.unit = requiredUnit;
+      }
+
+      if (pack.unit !== requiredUnit) return null;
+
+      return {
+        offer,
+        pack,
+        price,
+        quantity: Math.ceil(requiredAmount / pack.amount),
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.price / a.pack.amount - b.price / b.pack.amount);
 
     const best = suitableOffers[0];
 
