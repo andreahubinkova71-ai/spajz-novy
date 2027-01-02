@@ -613,6 +613,23 @@ const totalPortions = adults + children * childPortion;
         };
       }
 
+            // Volně vážené potraviny – cena podle kilogramu nebo litru.
+      if (
+        !pack &&
+        (
+          (normalize(offer.unit_type) === "kg" && requiredUnit === "g") ||
+          (normalize(offer.unit_type) === "l" && requiredUnit === "ml")
+        )
+      ) {
+        const unitPrice = Number(offer.unit_price) || price;
+
+        return {
+          offer,
+          pack: { amount: requiredAmount, unit: requiredUnit },
+          price: unitPrice * requiredAmount / 1000,
+          quantity: 1,
+        };
+      }
       if (!pack || !pack.amount) return null;
 
       // U passaty bereme 1 g přibližně jako 1 ml.
