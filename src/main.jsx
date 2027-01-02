@@ -618,7 +618,9 @@ const totalPortions = adults + children * childPortion;
       id: Date.now() + index,
       name: item.name,
       quantity: best.quantity,
-      packageSize: best.offer.package || best.offer.baleni || best.offer.gramaz || `${best.pack.amount} ${best.pack.unit}`,
+      packageSize: ingredientName.includes("banan")
+  ? `${best.pack.amount} g (cca ${Math.ceil(best.pack.amount / 180)} ks)`
+  : best.offer.package || best.offer.baleni || best.offer.gramaz || `${best.pack.amount} ${best.pack.unit}`,
       price: best.price,
       store: shoppingStore,
       checked: false,
