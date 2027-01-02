@@ -536,7 +536,7 @@ const totalPortions = adults + children * childPortion;
         ingredientName.includes("banan") &&
         productName === "organic banany"
       ) {
-        const unitPrice = Number(offer.unit_price) || 49.9;
+        const unitPrice = 49.9;
         const grams = requiredUnit === "ks"
           ? requiredAmount * 180
           : requiredUnit === "g"
